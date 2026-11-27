@@ -651,6 +651,9 @@ function setLanguage(lang, event) {
     }
 }
 
+// Vitre arrière : icône rouge propre au Duo, ancienne icône sur tous les autres modèles.
+const estPageDuo = /iphone_duo/i.test(window.location.pathname);
+
 const getSquareIconPath = (path) => {
     const isGuide = window.location.pathname.includes('/guides/');
     return (isGuide ? '../' : '') + 'icons_repair/square/' + path;
@@ -665,7 +668,7 @@ const getIconPath = (path) => {
 // Springboard icons — square format (icons_repair/square/)
 const componentIcons = {
     'Display': getSquareIconPath('Display.svg'),
-    'Back Glass': getSquareIconPath('Back_Glass.png?v=5'),
+    'Back Glass': getSquareIconPath(estPageDuo ? 'Back_Glass.png?v=5' : 'Back_Glass.svg'),
     'Battery': getSquareIconPath('Battery.svg'),
     'Camera': getSquareIconPath('Camera.svg'),
     'Rear Camera': getSquareIconPath('Camera.svg'),
@@ -704,7 +707,7 @@ const componentIcons = {
 // Large icons for overlay/main buttons (icons_repair/ root — full-size SVGs)
 const componentIconsLarge = {
     'Display': getIconPath('Display.svg'),
-    'Back Glass': getSquareIconPath('Back_Glass_round.png?v=1'),
+    'Back Glass': estPageDuo ? getSquareIconPath('Back_Glass_round.png?v=1') : getIconPath('Back_Glass.svg'),
     'Battery': getIconPath('Battery.svg'),
     'Camera': getIconPath('Camera.svg'),
     'Rear Camera': getIconPath('Camera.svg'),

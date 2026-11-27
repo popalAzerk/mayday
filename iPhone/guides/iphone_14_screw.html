@@ -684,6 +684,11 @@
                         <span class="tool-btn-label">Display</span>
                     </button>
         
+                    <button class="overlay-button repair-btn" onclick="selectRepairPart('Back Glass'); event.stopPropagation();" aria-label="Back Glass">
+                        <img src="../icons_repair/square/Back_Glass.svg" alt="Back Glass" class="repair-icon">
+                        <span class="tool-btn-label">Back Glass</span>
+                    </button>
+        
                     <button class="overlay-button repair-btn" onclick="selectRepairPart('Battery'); event.stopPropagation();" aria-label="Battery">
                         <img src="../icons_repair/square/Battery.svg" alt="Battery" class="repair-icon">
                         <span class="tool-btn-label">Battery</span>
@@ -906,6 +911,10 @@
         "name_fr": "Écran",
         "prerequisites": []
     },
+    "Back Glass": {
+        "name_fr": "Dos en verre",
+        "prerequisites": []
+    },
     "Battery": {
         "name_fr": "Batterie",
         "prerequisites": [
@@ -971,7 +980,7 @@
         });
     </script>
     <script src="../../assets/js/shared-app.js?v=202611052030"></script>
-    <script src="../js/app.js?v=202611052030"></script>
+    <script src="../js/app.js?v=202611271300"></script>
 </body>
 
 </html>

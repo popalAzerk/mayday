@@ -1039,6 +1039,10 @@
             "name_fr": "Écran",
             "prerequisites": []
         },
+        "Back Glass": {
+            "name_fr": "Dos en verre",
+            "prerequisites": []
+        },
         "Battery": {
             "name_fr": "Batterie",
             "prerequisites": [
@@ -1091,6 +1095,10 @@
     "iPhone 14 Plus": {
         "Display": {
             "name_fr": "Écran",
+            "prerequisites": []
+        },
+        "Back Glass": {
+            "name_fr": "Dos en verre",
             "prerequisites": []
         },
         "Battery": {
