@@ -1,0 +1,2175 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Loi Réparation">
+    <meta name="theme-color" content="#000000">
+    <link rel="apple-touch-icon" href="../iPhone/icons_repair/Parts.png">
+    <link rel="icon" type="image/png" href="../iPhone/icons_repair/Parts.png" sizes="256x256">
+<title>Biblio — Genius Bar</title>
+<link rel="stylesheet" href="../assets/css/shared-theme.css?v=202611281200">
+<style>
+  :root{
+    /* Mappé sur le thème Mayday (shared-theme.css) — Liquid Glass */
+    --bg:#f5f5f7; --surface:var(--apple-card-bg, #ffffff); --surface-2:#fbfbfd; --text:#1d1d1f;
+    --text-secondary:#86868b; --accent:#007AFF; --accent-hover:#0056CC;
+    --ac-red:#FF3B30; --ac-green:#34C759; --ac-orange:#FF9500;
+    --border:#d2d2d7; --border-soft:var(--glass-border-solid, #E5E5EA);
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    color-scheme: light dark;
+  }
+  /* === DARK MODE (pillule lune — palette Mayday) === */
+  html[data-theme="dark"]{
+    --bg:#000000; --surface:rgba(44,44,46,0.75); --surface-2:#1c1c1e; --text:#f5f5f7;
+    --text-secondary:#a1a1a6; --accent:#0A84FF; --accent-hover:#4facff;
+    --border:#3a3a3c; --border-soft:#2c2c2e;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    color-scheme: dark;
+  }
+  html[data-theme="dark"] .topbar{ background:rgba(28,28,30,0.65); border-color:rgba(255,255,255,0.1); }
+  html[data-theme="dark"] .topbar-label{ color:#a1a1a6; }
+  html[data-theme="dark"] .biblio-heading, html[data-theme="dark"] .bd-note, html[data-theme="dark"] .bd-kbase h4{ color:#a1a1a6; }
+  html[data-theme="dark"] .bd-arrow{ color:#a1a1a6; }
+  html[data-theme="dark"] .bd-kbase ul{ color:#f5f5f7; }
+
+  *{box-sizing:border-box;} html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,"SF Pro Display","SF Pro Text",BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; min-height:100vh;
+  }
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter:saturate(180%) blur(20px); -webkit-backdrop-filter:saturate(180%) blur(20px);
+    background:color-mix(in srgb, var(--bg) 72%, transparent);
+    border-bottom:1px solid var(--border-soft);
+  }
+  .topbar-inner{ max-width:720px; margin:0 auto; padding:14px 22px; display:flex; align-items:center; gap:10px; }
+  .apple-logo{ width:15px; height:18px; flex-shrink:0; opacity:.92; }
+  .topbar-label{ font-size:13px; font-weight:600; color:var(--text-secondary); letter-spacing:-0.01em; }
+  .wrap{ max-width:720px; margin:0 auto; padding:120px 24px 64px; }
+  h1{ font-size:56px; line-height:1.1; letter-spacing:-1.8px; font-weight:700; margin:0 0 8px; text-align:center;
+    background: linear-gradient(135deg, var(--apple-text) 0%, var(--apple-text-secondary) 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  @media (max-width: 640px){ h1{ font-size:36px; letter-spacing:-1.2px; } }
+  .subtitle{ text-align:center; font-size:14px; color:var(--text-secondary); margin:0 0 36px; max-width:480px; margin-left:auto; margin-right:auto; line-height:1.45; }
+
+  /* Select boxes */
+  .select-group{ display:flex; flex-direction:column; gap:14px; max-width:480px; margin:0 auto; }
+  .select-box{
+    position:relative; border:1.5px solid var(--border); border-radius:12px;
+    padding:9px 42px 9px 16px; background:var(--surface);
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .select-box:hover{ border-color:var(--accent); }
+  .select-box:focus-within{ border-color:var(--accent); box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
+  .select-box label{ display:block; font-size:12.5px; color:var(--text-secondary); margin-bottom:1px; }
+  .select-box select{
+    position:absolute; inset:0; width:100%; height:100%;
+    opacity:0; cursor:pointer; z-index:2;
+    appearance:none; -webkit-appearance:none; border:none; margin:0; font-family:inherit; font-size:16px;
+  }
+  .select-box select:focus{ outline:none; }
+  .select-box .value{ font-size:19px; font-weight:600; letter-spacing:-0.01em; color:var(--text); padding-top:2px; line-height:1.25; white-space:normal; overflow-wrap:anywhere; text-wrap:pretty; }
+  .select-box .chevron{ position:absolute; right:16px; top:50%; transform:translateY(-50%); width:13px; height:13px; color:var(--text-secondary); pointer-events:none; }
+
+  /* Result */
+  .result-panel{ max-width:640px; margin:40px auto 0; }
+  .result-placeholder{ text-align:center; color:var(--text-secondary); font-size:14px; padding:40px 0; }
+
+  .verdict-box{ border-radius:16px; padding:18px 22px; margin-bottom:14px; display:flex; align-items:flex-start; gap:14px; }
+  .verdict-box.eligible{ background:color-mix(in srgb, var(--ac-green) 10%, var(--surface)); border:1px solid color-mix(in srgb, var(--ac-green) 25%, transparent); }
+  .verdict-box.partial{ background:color-mix(in srgb, var(--ac-orange) 10%, var(--surface)); border:1px solid color-mix(in srgb, var(--ac-orange) 25%, transparent); }
+  .verdict-box.not-eligible{ background:color-mix(in srgb, var(--ac-red) 8%, var(--surface)); border:1px solid color-mix(in srgb, var(--ac-red) 20%, transparent); }
+  .verdict-icon{ font-size:28px; line-height:1; flex-shrink:0; }
+  .verdict-box h2{ margin:0 0 4px; font-size:17px; }
+  .verdict-box p{ margin:0; font-size:13px; color:var(--text-secondary); line-height:1.4; }
+
+  .quick-card{ background:var(--surface); border:1px solid var(--border-soft); border-radius:14px; padding:16px 20px; margin-bottom:12px; box-shadow:var(--shadow); }
+  .quick-card h3{ font-size:15px; font-weight:600; margin:0 0 8px; }
+  .quick-card p{ font-size:13.5px; line-height:1.5; margin:0 0 8px; color:var(--text); }
+  .quick-card p:last-child{ margin-bottom:0; }
+  .quick-card ul{ font-size:13.5px; line-height:1.55; margin:6px 0 8px; padding-left:18px; }
+  .quick-card li{ margin-bottom:3px; }
+  .quick-card a{ color:var(--accent); text-decoration:none; font-weight:500; }
+  .quick-card a:hover{ text-decoration:underline; }
+
+  /* Bandeau prochain événement Service Business */
+  .biz-event{
+    display:flex; align-items:center; gap:10px;
+    background:rgba(255,255,255,.6); backdrop-filter:blur(40px);
+    -webkit-backdrop-filter:blur(40px);
+    border:1px solid var(--border-soft); border-radius:16px;
+    padding:13px 16px; margin:10px 0 4px;
+    box-shadow:var(--shadow); font-size:14px;
+  }
+  .biz-event-dot{
+    width:10px; height:10px; border-radius:50%;
+    background:#FF3B30; flex-shrink:0;
+    box-shadow:0 0 0 3px rgba(255,59,48,.18);
+  }
+  .biz-event-txt{ color:var(--text); }
+  .biz-event-txt strong{ font-weight:600; }
+  @media (prefers-color-scheme: dark){
+    .biz-event{ background:rgba(50,50,50,.55); }
+  }
+
+  /* Service Business — cartes bento façon accueil Mayday (grid 2/3) */
+  .biz-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; padding:8px 0 4px; align-items:stretch; }
+  @media (min-width: 651px){ .biz-grid{ grid-template-columns:repeat(3, minmax(0, 1fr)); gap:18px; } }
+  .biz-card{ display:flex; flex-direction:column; align-items:center; text-align:center; background:rgba(255,255,255,.6); backdrop-filter:blur(40px); -webkit-backdrop-filter:blur(40px); border:1px solid var(--border-soft); border-radius:20px; padding:26px 18px 22px; cursor:pointer; -webkit-tap-highlight-color:transparent; box-shadow:var(--shadow); transition:transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s ease; }
+  html[data-theme="dark"] .biz-card{ background:rgba(30,30,32,.6); }
+  .biz-card:hover{ transform:translateY(-4px); box-shadow:0 14px 28px rgba(0,0,0,.1); }
+  .biz-card{ } /* alignment: blocks espacés de façons fixes */
+  .biz-card:active{ transform:scale(.92); transition:all .1s ease; }
+  .biz-icon{ width:76px; height:76px; border-radius:22px; display:flex; align-items:center; justify-content:center; margin:0 auto 14px; box-shadow:0 8px 24px rgba(0,0,0,.06); transition:transform .4s cubic-bezier(.2,.8,.2,1), box-shadow .4s ease; }
+  .biz-card:hover .biz-icon{ transform:scale(1.1) translateY(-6px); box-shadow:0 14px 28px rgba(0,0,0,.1); }
+  .biz-icon svg{ width:36px; height:36px; }
+  .biz-title{ font-size:19px; font-weight:600; letter-spacing:-.3px; margin-bottom:6px; min-height:46px; }
+  .biz-short{ font-size:13.5px; line-height:1.45; color:var(--text-secondary); margin:0; min-height:39px; }
+  .biz-more{ font-size:12px; font-weight:600; color:var(--accent); margin-top:auto; padding-top:12px; }
+  .biz-grid{ position:relative; }
+  .biz-card{ position:relative; }
+  .biz-card.expanded{ position:absolute; z-index:30; left:0; width:100%; text-align:left; align-items:flex-start; flex-direction:row; gap:18px; padding:22px 20px 18px; background:rgba(255,255,255,.92); backdrop-filter:blur(20px) saturate(160%); -webkit-backdrop-filter:blur(20px) saturate(160%); box-shadow:0 18px 44px rgba(0,0,0,.16); animation:bizExpand .28s cubic-bezier(.2,.8,.2,1) both; }
+  @supports not (backdrop-filter: blur(1px)){ .biz-card.expanded{ background:#fff; } }
+  html[data-theme="dark"] .biz-card.expanded{ background:rgba(24,24,26,.94); }
+  @keyframes bizExpand{ from{ opacity:.6; transform:translateY(6px);} to{ opacity:1; transform:none;} }
+  .biz-card .biz-bodywrap{ min-width:0; width:100%; }
+  .biz-card.expanded .biz-icon{ margin:0; flex-shrink:0; }
+  .biz-card.expanded .biz-title{ margin-bottom:6px; }
+  .biz-card.expanded .biz-short{ min-height:0; }
+  .biz-card.expanded .biz-more{ display:none; }
+  .biz-card.expanded .biz-bodywrap{ flex:1; min-width:0; }
+  .biz-full{ overflow:hidden; max-height:0; opacity:0; transition:max-height .35s ease, opacity .3s ease, margin .3s ease; margin-top:0; }
+  .biz-card.expanded .biz-full{ max-height:360px; opacity:1; margin-top:10px; }
+  .biz-full p{ font-size:13.5px; line-height:1.5; margin:0 0 8px; color:var(--text); overflow-wrap:anywhere; }
+  .biz-full p:last-child{ margin-bottom:0; }
+  .biz-full a{ color:var(--accent); text-decoration:none; font-weight:500; }
+
+  .tag{ display:inline-block; font-size:12px; font-weight:600; padding:2px 9px; border-radius:980px; margin-right:5px; background:color-mix(in srgb, var(--accent) 10%, transparent); color:var(--accent); }
+  .tag.red{ background:color-mix(in srgb, var(--ac-red) 10%, transparent); color:var(--ac-red); }
+  .tag.green{ background:color-mix(in srgb, var(--ac-green) 12%, transparent); color:var(--ac-green); }
+  .tag.orange{ background:color-mix(in srgb, var(--ac-orange) 12%, transparent); color:var(--ac-orange); }
+
+  /* Expandable "En savoir plus" */
+  .expand-link{
+    display:inline-flex; align-items:center; min-height:44px; font-size:13px; font-weight:500; color:var(--accent);
+    cursor:pointer; margin-top:0; user-select:none;
+  }
+  .expand-link:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+  .expand-link:hover{ color:var(--accent-hover); text-decoration:underline; }
+  .expand-link::after{ content:" ›"; font-size:14px; transition:transform .2s ease; display:inline-block; }
+  .expand-link.open::after{ transform:rotate(90deg); }
+  .expand-content{ display:none; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-soft); }
+  .expand-content.open{ display:block; }
+  .expand-content p{ font-size:13px; line-height:1.5; margin:0 0 8px; color:var(--text-secondary); }
+  .expand-content p:last-child{ margin-bottom:0; }
+  .expand-content ul{ font-size:13px; line-height:1.55; margin:6px 0; padding-left:18px; color:var(--text-secondary); }
+  .expand-content li{ margin-bottom:3px; }
+  .expand-content a{ color:var(--accent); text-decoration:none; font-weight:500; }
+  .expand-content a:hover{ text-decoration:underline; }
+
+  .callout{
+    background:color-mix(in srgb, var(--accent) 6%, var(--surface-2));
+    border-left:3px solid var(--accent); border-radius:0 10px 10px 0;
+    padding:12px 16px; margin:10px 0; font-size:13px; line-height:1.5;
+  }
+  .callout.warn{ background:color-mix(in srgb, var(--ac-red) 6%, var(--surface-2)); border-left-color:var(--ac-red); }
+  .callout.warn strong{ color:var(--ac-red); }
+  .callout.success{ background:color-mix(in srgb, var(--ac-green) 8%, var(--surface-2)); border-left-color:var(--ac-green); }
+  .callout.success strong{ color:var(--ac-green); }
+
+  .price-table{ width:100%; border-collapse:collapse; margin:10px 0; font-size:13px; }
+  .price-table th{ text-align:left; font-size:12px; color:var(--text-secondary); font-weight:500; padding:6px 10px; border-bottom:1px solid var(--border-soft); }
+  .price-table td{ padding:8px 10px; border-bottom:1px solid var(--border-soft); }
+  .price-table tr:last-child td{ border-bottom:none; }
+
+  
+  /* Scenarios */
+  .scenarios{ max-width:480px; margin:0 auto 28px; display:flex; flex-direction:column; gap:8px; }
+  .scenarios-label{ font-size:12.5px; font-weight:600; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.02em; margin:0 0 4px; }
+  .scenario-btn{
+    display:block; width:100%; text-align:left; background:var(--surface);
+    border:1.5px solid var(--border); border-radius:12px; padding:12px 16px;
+    font-family:inherit; font-size:13.5px; color:var(--text); cursor:pointer;
+    transition:border-color .15s ease, background .15s ease; line-height:1.4;
+  }
+  .scenario-btn:hover{ border-color:var(--accent); background:var(--surface-2); }
+  .scenario-btn.active{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+  .scenario-btn .sc-title{ font-weight:600; font-size:14px; display:block; margin-bottom:2px; }
+  .scenario-btn .sc-desc{ font-size:12px; color:var(--text-secondary); }
+  .scenario-btn .sc-icon{ display:inline-block; margin-right:6px; }
+    .footer a{ color:var(--text-secondary); text-decoration:none; }
+  .footer a:hover{ color:var(--accent); text-decoration:underline; }
+  ::selection{ background:color-mix(in srgb, var(--accent) 30%, transparent); }
+  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+  @media(max-width:480px){
+    
+    .wrap{ padding:88px 16px 40px; }
+    h1{ font-size:24px; }
+    .subtitle{ font-size:12.5px; margin-bottom:24px; }
+    .select-group{ gap:10px; }
+    .select-box{ padding:8px 38px 8px 14px; }
+    .select-box label{ font-size:12px; }
+    .select-box .value{ font-size:17px; }
+    .select-box .chevron{ right:14px; }
+    .quick-card{ padding:14px 16px; }
+    .verdict-box{ padding:14px 16px; }
+    .verdict-icon{ font-size:24px; }
+  }
+
+  /* === Fiches Biblio (accordéons) === */
+  .biblio-section{ margin: 28px 0 8px; }
+  .biblio-heading{ font-size: 15px; font-weight: 700; color: #6e6e73; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 10px; }
+  .biblio-dropdown{ background: var(--card-bg, #fff); border: 1px solid var(--border-color, rgba(0,0,0,.08)); border-radius: 14px; margin-bottom: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+  .biblio-dropdown summary{ display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; cursor: pointer; font-weight: 600; font-size: 15px; color: var(--text-main, #1d1d1f); list-style: none; user-select: none; }
+  .biblio-dropdown summary::-webkit-details-marker{ display: none; }
+  .biblio-dropdown .bd-arrow{ transition: transform .25s ease; color: #86868b; flex: none; }
+  .biblio-dropdown[open] .bd-arrow{ transform: rotate(180deg); }
+  .bd-body{ padding: 4px 16px 16px; border-top: 1px solid var(--border-color, rgba(0,0,0,.08)); }
+  .bd-grid{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+  .bd-card{ border-radius: 12px; padding: 12px 14px; color: #fff; }
+  .bd-card h3{ margin: 0 0 8px; font-size: 14px; text-decoration: underline; }
+  .bd-card ul{ margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.55; }
+  .bd-blue{ background: #0a84ff; } .bd-teal{ background: #0aa; } .bd-green{ background: #34c759; }
+  .bd-brown{ background: #8a5a2b; } .bd-red{ background: #a0293e; } .bd-purple{ background: #af52de; }
+  .bd-note{ font-size: 13px; color: #6e6e73; margin: 10px 0; }
+  .bd-table-wrap{ overflow-x: auto; margin: 8px 0 14px; }
+  .bd-table{ width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 560px; }
+  .bd-table th{ background: #0071e3; color: #fff; padding: 8px 10px; text-align: left; font-size: 12px; }
+  .bd-table td{ padding: 7px 10px; border: 1px solid var(--border-color, rgba(0,0,0,.08)); vertical-align: top; }
+  .sol-repair{ color: #1d7a2f; font-weight: 700; }
+  .sol-swap{ color: #c23a3a; font-weight: 700; }
+  .bd-kbase h4{ margin: 0 0 6px; font-size: 13px; color: #6e6e73; text-transform: uppercase; letter-spacing: .05em; }
+  .bd-kbase ul{ margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; color: var(--text-main, #1d1d1f); }
+
+</style>
+</head>
+<body class="needs-global-nav loi-page">
+
+
+
+<div class="wrap">
+  <h1>Biblio</h1>
+  <p class="subtitle">Bibliothèque Genius Bar : choisissez le type de demande et obtenez la réponse adaptée.</p>
+
+  <div class="select-group" id="questionnaire"></div>
+  <section class="result-zone" aria-label="Réponse">
+    <p id="result-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div class="result-panel" id="result-panel"></div>
+  </section>
+</div>
+
+<script>
+// ========== QUESTIONS ==========
+const QUESTIONS = [
+  {
+    id: "reparables-cat",
+    modes: ["reparables"],
+    label: "Catégorie de panne",
+    options: [
+      { value: "power", label: "Alimentation & charge" },
+      { value: "display", label: "Écran & affichage" },
+      { value: "camera", label: "Caméra & photo" },
+      { value: "network", label: "Réseau & connectivité" },
+      { value: "system", label: "Système & capteurs" },
+      { value: "audio", label: "Audio (micros / haut-parleurs)" },
+      { value: "buttons", label: "Boutons & châssis" },
+      { value: "pay", label: "Paiement & sécurité (Apple Pay)" }
+    ]
+  },
+  {
+    id: "reparables-symptom",
+    modes: ["reparables"],
+    depends: "reparables-cat",
+    label: "Symptôme constaté",
+    optionsByCat: {
+      power: [
+        { value: "logic-power", label: "Aucune alimentation", sub: "logic" },
+        { value: "logic-wired-vmi-ok", label: "Charge filaire — VMI ✅", sub: "logic" },
+        { value: "enc-wired-vmi-ko", label: "Charge filaire — VMI ❌", sub: "enclosure" },
+        { value: "bg-wireless", label: "Charge sans fil", sub: "backglass" }
+      ],
+      display: [
+        { value: "logic-black", label: "Écran vide ou noir", sub: "logic" },
+        { value: "scr-ambient", label: "Capteur de luminosité ambiante", sub: "screen" },
+        { value: "scr-quality", label: "Qualité de l'image", sub: "screen" },
+        { value: "scr-touch", label: "Multi-Touch", sub: "screen" }
+      ],
+      camera: [
+        { value: "bg-flash", label: "Flash de l'appareil photo", sub: "backglass" },
+        { value: "cam-rear", label: "Caméra arrière / LIDAR", sub: "camera" },
+        { value: "cam-front", label: "Caméra avant / Face ID", sub: "camera" }
+      ],
+      network: [
+        { value: "logic-cellular", label: "Données cellulaires", sub: "logic" },
+        { value: "logic-bt-wifi", label: "Bluetooth / Wi-Fi", sub: "logic" }
+      ],
+      system: [
+        { value: "logic-freeze", label: "Blocage / redémarrage / arrêt inopiné", sub: "logic" },
+        { value: "logic-rotation", label: "Rotation de l'affichage", sub: "logic" },
+        { value: "logic-alert", label: "Message d'alerte", sub: "logic" },
+        { value: "logic-enclosure-fail", label: "Enclosure fail si carte logique HS", sub: "logic" },
+        { value: "sp-compass", label: "Boussole", sub: "microspk" },
+        { value: "scr-proximity", label: "Capteur de proximité", sub: "screen" }
+      ],
+      audio: [
+        { value: "sp-top", label: "Haut-parleur supérieur", sub: "microspk" },
+        { value: "sp-bottom", label: "Haut-parleur inférieur", sub: "microspk" },
+        { value: "sp-mic", label: "Micro principal ou auxiliaire", sub: "microspk" },
+        { value: "scr-topmic", label: "Micro supérieur", sub: "screen" }
+      ],
+      buttons: [
+        { value: "enc-buttons", label: "Boutons / commutateur", sub: "enclosure" }
+      ],
+      pay: [
+        { value: "enc-pay-mri-ok", label: "Apple Pay / Cartes — MRI ✅", sub: "enclosure" },
+        { value: "logic-pay-mri-ko", label: "Apple Pay / Cartes — MRI ❗", sub: "logic" }
+      ]
+    }
+  },
+  {
+    id: "swap-generation",
+    modes: ["swap-repair"],
+    label: "Génération",
+    options: [
+      { value: "gen17", label: "iPhone 17 / 17 Pro / 17 Pro Max / Air" },
+      { value: "gen16", label: "iPhone 16e / 16 / 16 Plus / 16 Pro / 16 Pro Max" },
+      { value: "gen15", label: "iPhone 14 / 14 Plus / 15 / 15 Plus / 15 Pro / 15 Pro Max" },
+      { value: "gen14", label: "iPhone 12 / 13 / 14 Pro (mini inclus)" }
+    ]
+  },
+  {
+    id: "swap-model",
+    modes: ["swap-repair"],
+    depends: "swap-generation",
+    label: "Modèle",
+    optionsByModel: {
+      gen17: [
+        { value: "17", label: "iPhone 17", swapPrice: 809 },
+        { value: "17pro", label: "iPhone 17 Pro", swapPrice: 999 },
+        { value: "17promax", label: "iPhone 17 Pro Max", swapPrice: 1059 },
+        { value: "air", label: "iPhone Air", swapPrice: 959 }
+      ],
+      gen16: [
+        { value: "16e", label: "iPhone 16e", swapPrice: 589 },
+        { value: "16", label: "iPhone 16", swapPrice: 729 },
+        { value: "16plus", label: "iPhone 16 Plus", swapPrice: 799 },
+        { value: "16pro", label: "iPhone 16 Pro", swapPrice: 879 },
+        { value: "16promax", label: "iPhone 16 Pro Max", swapPrice: 979 }
+      ],
+      gen15: [
+        { value: "14", label: "iPhone 14", swapPrice: 609 },
+        { value: "14plus", label: "iPhone 14 Plus", swapPrice: 789 },
+        { value: "15", label: "iPhone 15", swapPrice: 719 },
+        { value: "15plus", label: "iPhone 15 Plus", swapPrice: 789 },
+        { value: "15pro", label: "iPhone 15 Pro", swapPrice: 879 },
+        { value: "15promax", label: "iPhone 15 Pro Max", swapPrice: 939 }
+      ],
+      gen14: [
+        { value: "12", label: "iPhone 12", swapPrice: 499 },
+        { value: "12mini", label: "iPhone 12 mini", swapPrice: 419 },
+        { value: "12pro", label: "iPhone 12 Pro", swapPrice: 549 },
+        { value: "12promax", label: "iPhone 12 Pro Max", swapPrice: 729 },
+        { value: "13", label: "iPhone 13", swapPrice: 549 },
+        { value: "13mini", label: "iPhone 13 mini", swapPrice: 469 },
+        { value: "13pro", label: "iPhone 13 Pro", swapPrice: 609 },
+        { value: "13promax", label: "iPhone 13 Pro Max", swapPrice: 789 },
+        { value: "14pro", label: "iPhone 14 Pro", swapPrice: 859 },
+        { value: "14promax", label: "iPhone 14 Pro Max", swapPrice: 919 }
+      ]
+    }
+  },
+  {
+    id: "swap-part",
+    modes: ["swap-repair"],
+    depends: "swap-model",
+    label: "Pièce à remplacer",
+    optionsByPart: {
+      gen17: [
+        { value: "modules-123", label: "1, 2 ou 3 modules" },
+        { value: "modules-4", label: "4 modules ou +" }
+      ],
+      gen16: [
+        { value: "mid-display", label: "Mid + Display" },
+        { value: "mid-backglass", label: "Mid + Back Glass" },
+        { value: "mid-mix", label: "Mid + Rear Camera / Mid + True Depth" }
+      ],
+      gen15: [
+        { value: "mid-display", label: "Mid + Display" },
+        { value: "mid-backglass", label: "Mid + Back Glass" },
+        { value: "mid-mix", label: "Mid + Rear Camera" }
+      ],
+      gen14: [
+        { value: "rear-display", label: "Rear + Display" },
+        { value: "rear-camera", label: "Rear + Rear camera" }
+      ]
+    }
+  },
+  {
+    id: "swap-status",
+    modes: ["swap-repair"],
+    depends: "swap-part",
+    label: "Statut de garantie",
+    optionsByPart: {
+      "modules-123": [
+        { value: "covered", label: "Couvert* (garantie / AC+ / Loi euro / programme qualité)" },
+        { value: "og-cheaper", label: "Hors garantie — € répa < {swap}" },
+        { value: "og-pricier", label: "Hors garantie — € répa > {swap}" }
+      ],
+      "modules-4": [
+        { value: "covered", label: "Couvert*" },
+        { value: "og", label: "Hors garantie" }
+      ],
+      "mid-display": [
+        { value: "covered", label: "Couvert*" },
+        { value: "og", label: "Hors garantie" }
+      ],
+      "mid-backglass": [
+        { value: "accidental", label: "Dommage accidentel (écran et/ou dos en verre)" },
+        { value: "fn-covered", label: "Problème fonctionnel — au moins 1 des 2 réparations couverte*" },
+        { value: "fn-og", label: "Problème fonctionnel — les 2 réparations hors garantie" }
+      ],
+      "mid-mix": [
+        { value: "covered", label: "Couvert*" },
+        { value: "partial", label: "Au moins 1 module couvert" },
+        { value: "og", label: "Hors garantie" }
+      ],
+      "rear-display": [
+        { value: "covered", label: "Couvert*" },
+        { value: "og", label: "Hors garantie" }
+      ],
+      "rear-camera": [
+        { value: "covered", label: "Couvert*" },
+        { value: "partial", label: "Au moins 1 pièce sous garantie" },
+        { value: "og", label: "Hors garantie" }
+      ]
+    }
+  },
+
+  {
+    id: "country",
+    modes: ["garantie"],
+    label: "Pays d'achat",
+    defaultValue: "france",
+    options: [
+      { value: "france", label: "France" },
+      { value: "ue", label: "Autre pays de l'UE" },
+      { value: "hors-ue", label: "Hors UE" }
+    ]
+  },
+  {
+    id: "product",
+    modes: ["garantie"],
+    label: "Produit",
+    options: [
+      { value: "iphone", label: "iPhone" },
+      { value: "ipad", label: "iPad" },
+      { value: "mac", label: "Mac" },
+      { value: "watch", label: "Apple Watch" },
+      { value: "airpods", label: "AirPods" },
+      { value: "vision", label: "Vision Pro" },
+      { value: "accessory", label: "Accessoires" }
+    ]
+  },
+  {
+    id: "retract",
+    modes: ["retour"],
+    label: "Retour / rétractation",
+    options: [
+      { value: "none", label: "Non — le client veut faire réparer" },
+      { value: "store-return", label: "Achat en magasin physique — retour sur site" },
+      { value: "remote-intact", label: "Achat à distance (en ligne/phone) — scellé, non descellé" },
+      { value: "remote-open", label: "Achat à distance — emballage ouvert/descellé" },
+      { value: "remote-store-click", label: "Commandé en ligne, retourné en magasin (click & collect)" },
+      { value: "store-online", label: "Achat en magasin — retour envoyé par voie postale" },
+      { value: "customized", label: "Produit personnalisé (gravure, config…) ou logiciel descellé" }
+    ]
+  },
+  {
+    id: "enseigne",
+    modes: ["retour"],
+    label: "Enseigne d'achat",
+    options: [
+      { value: "none", label: "Non concerné / pas de question retour" },
+      { value: "apple", label: "Apple (Store en ligne ou physique)" },
+      { value: "amazon", label: "Amazon (vendu + expédié par Amazon)" },
+      { value: "amazon-mp", label: "Amazon Marketplace (vendeur tiers)" },
+      { value: "fnac-darty", label: "Fnac / Darty" },
+      { value: "boulanger", label: "Boulanger" },
+      { value: "cdiscount", label: "Cdiscount" },
+      { value: "operateur", label: "Opérateur télécom (Orange, SFR, Free, Bouygues)" },
+      { value: "autre", label: "Autre enseigne / revendeur" }
+    ]
+  },
+  {
+    id: "bonus-status",
+    modes: ["bonus"],
+    label: "Statut du client",
+    options: [
+      { value: "particulier", label: "Particulier (achat et usage personnel)" },
+      { value: "professionnel", label: "Professionnel (appareil d'une entreprise, SARL, micro-entreprise…)" }
+    ]
+  },
+  {
+    id: "bonus-product",
+    modes: ["bonus"],
+    label: "Produit à réparer",
+    options: [
+      { value: "iphone", label: "iPhone" },
+      { value: "ipad", label: "iPad" },
+      { value: "mac-portable", label: "Mac (portable)" },
+      { value: "mac-fixe", label: "Mac (fixe / tout-en-un)" },
+      { value: "moniteur", label: "Moniteur Apple (Studio Display…)" }
+    ]
+  },
+  {
+    id: "bonus-warranty",
+    modes: ["bonus"],
+    label: "Statut de garantie",
+    options: [
+      { value: "hors-garantie", label: "Hors garantie (légale, constructeur et AppleCare expirés)" },
+      { value: "garantie-legale", label: "Sous garantie légale de conformité (moins de 2 ans)" },
+      { value: "garantie-constructeur", label: "Sous garantie constructeur ou AppleCare+" }
+    ]
+  },
+  {
+    id: "bonus-repair",
+    modes: ["bonus"],
+    label: "Nature de l'intervention",
+    options: [
+      { value: "ecran", label: "Remplacement d'écran cassé" },
+      { value: "batterie", label: "Remplacement de batterie inamovible" },
+      { value: "casse", label: "Casse empêchant le fonctionnement (châssis, vitre…)" },
+      { value: "panne", label: "Panne fonctionnelle (carte mère, composant interne…)" },
+      { value: "connectique", label: "Connectique (port USB, entrée, chargeur…)" },
+      { value: "verre-arriere", label: "Dommage sur le verre arrière" },
+      { value: "esthetique", label: "Réparation esthétique uniquement (coque, rayure…)" },
+      { value: "logicielle", label: "Panne logicielle / maintenance système" },
+      { value: "consommable", label: "Consommable ou accessoire (cartouche, chargeur, câble…)" }
+    ]
+  },
+  {
+    id: "bonus-cause",
+    modes: ["bonus"],
+    label: "Contexte de la panne",
+    options: [
+      { value: "normale", label: "Panne ou casse normale d'usage" },
+      { value: "externe", label: "Facteur externe (défaut électrique, installation, environnement)" },
+      { value: "usage", label: "Usage non conforme du client" },
+      { value: "assurance", label: "Dommage couvert par une assurance" }
+    ]
+  },
+
+  {
+    id: "purchase",
+    modes: ["garantie"],
+    label: "Lieu d'achat",
+    options: [
+      { value: "apple-store", label: "Apple Store (ou Apple via Amazon)" },
+      { value: "other", label: "Autre vendeur (Fnac, Darty, Amazon, revendeur agréé…)" },
+      { value: "secondhand", label: "Occasion" }
+    ]
+  },
+  {
+    id: "age",
+    modes: ["garantie"],
+    label: "Âge de l'appareil",
+    options: [
+      { value: "under-1", label: "1ère année (0–12 mois)" },
+      { value: "1-2", label: "2ème année (12–24 mois)" },
+      { value: "2-5", label: "Entre 2 et 5 ans" },
+      { value: "5-10", label: "Entre 5 et 10 ans" },
+      { value: "over-10", label: "Plus de 10 ans" }
+    ]
+  },
+  {
+    id: "condition",
+    modes: ["garantie"],
+    label: "Motif de la visite",
+    options: [
+      { value: "defect", label: "Panne / défaut de fabrication" },
+      { value: "accidental", label: "Dommage accidentel" },
+      { value: "liquid", label: "Dommage liquide" },
+      { value: "battery", label: "Batterie (< 80%)" }
+    ]
+  },
+  {
+    id: "prior-repair",
+    modes: ["garantie"],
+    label: "Historique de l'appareil",
+    options: [
+      { value: "none", label: "Jamais réparé ni remplacé" },
+      { value: "apple-repair", label: "Réparé par Apple / CSAA" },
+      { value: "apple-replace", label: "Remplacé par Apple (sous garantie)" },
+      { value: "third-party", label: "Réparé par un tiers" },
+      { value: "self", label: "Self Service Repair" }
+    ]
+  },
+  {
+    id: "sens-model",
+    modes: ["sens"],
+    label: "Modèle",
+    options: [
+        { value: "iPhone_18_Pro_Max", label: "iPhone 18 Pro Max" },
+        { value: "iPhone_18_Pro", label: "iPhone 18 Pro" },
+        { value: "iPhone_Air", label: "iPhone Air" },
+        { value: "iPhone_17_Pro_Max", label: "iPhone 17 Pro Max" },
+        { value: "iPhone_17_Pro", label: "iPhone 17 Pro" },
+        { value: "iPhone_17", label: "iPhone 17" },
+        { value: "iPhone_17e", label: "iPhone 17e" },
+        { value: "iPhone_16_Pro_Max", label: "iPhone 16 Pro Max" },
+        { value: "iPhone_16_Pro", label: "iPhone 16 Pro" },
+        { value: "iPhone_16e", label: "iPhone 16e" },
+        { value: "iPhone_16_Plus", label: "iPhone 16 Plus" },
+        { value: "iPhone_16", label: "iPhone 16" },
+        { value: "iPhone_15_Pro_Max", label: "iPhone 15 Pro Max" },
+        { value: "iPhone_15_Pro", label: "iPhone 15 Pro" },
+        { value: "iPhone_15_Plus", label: "iPhone 15 Plus" },
+        { value: "iPhone_15", label: "iPhone 15" },
+        { value: "iPhone_14_Pro_Max", label: "iPhone 14 Pro Max" },
+        { value: "iPhone_14_Pro", label: "iPhone 14 Pro" },
+        { value: "iPhone_14_Plus", label: "iPhone 14 Plus" },
+        { value: "iPhone_14", label: "iPhone 14" }
+      ]
+  },
+  {
+    id: "sens-piece",
+    modes: ["sens"],
+    depends: "sens-model",
+    label: "Pièce à réparer",
+    options: [
+        { value: "Battery", label: "Batterie" },
+        { value: "Camera", label: "Caméra arrière" },
+        { value: "TrueDepth_Camera", label: "Caméra avant (TrueDepth)" },
+        { value: "Taptic_Engine", label: "Taptic Engine" },
+        { value: "Bottom_Speaker", label: "Haut-parleur inférieur" },
+        { value: "Top_Speaker", label: "Haut-parleur supérieur" }
+      ]
+  }
+];
+
+// ========== PRODUCT DATA ==========
+const PRODUCTS = {
+  iphone:   { name:"iPhone",      annexII:true,  reg:"2023/1670",  acScreen:"29€", acOther:"99€",  batteryFree:true },
+  ipad:     { name:"iPad",        annexII:true,  reg:"2023/1670",  acScreen:"29€", acOther:"49–99€", batteryFree:true },
+  mac:      { name:"Mac",         annexII:false, reg:null,         acScreen:"99€", acOther:"259€", batteryFree:true },
+  watch:    { name:"Apple Watch", annexII:false, reg:null,         acScreen:"65–75€", acOther:"65–75€", batteryFree:true },
+  airpods:  { name:"AirPods",     annexII:false, reg:null,         acScreen:"—",   acOther:"29€",  batteryFree:false },
+  vision:   { name:"Vision Pro",  annexII:false, reg:null,         acScreen:"—",   acOther:"299€", batteryFree:false },
+  accessory:{ name:"Accessoires", annexII:false, reg:null,         acScreen:"—",   acOther:"—",    batteryFree:false }
+};
+
+// ========== RESULT ENGINE =========
+function getResultReparables(s) {
+  // Symptôme → sous-ensemble (le verdict inverse la logique: on part du
+  // symptôme constaté, l'app affiche le sous-ensemble à remplacer):
+  const cat = s["reparables-cat"];
+  const q = QUESTIONS.find(qq => qq.id === "reparables-symptom");
+  const opts = (q.optionsByCat && q.optionsByCat[cat]) || [];
+  const opt = opts.find(o => o.value === s["reparables-symptom"]);
+  if (!opt) return { verdict: "not-eligible", title: "?", summary: "?", cards: [] };
+  const data = {
+    logic: {
+      title: "Carte logique",
+      summary: "Ce symptôme pointe vers la carte logique — remplacement de la carte logique."
+    },
+    enclosure: {
+      title: "Enclosure (châssis)",
+      summary: "Ce symptôme pointe vers l'enclosure — remplacement du châssis."
+    },
+    screen: {
+      title: "Écran",
+      summary: "Ce symptôme pointe vers l'écran — remplacement de l'écran."
+    },
+    backglass: {
+      title: "Back Glass (vitre arrière)",
+      summary: "Ce symptôme pointe vers la vitre arrière — remplacement du back glass."
+    },
+    microspk: {
+      title: "Micro / Haut-parleur",
+      summary: "Ce symptôme pointe vers l'ensemble micro / haut-parleur."
+    },
+    camera: {
+      title: "Caméra",
+      summary: "Ce symptôme pointe vers la caméra — si le défaut persiste après remplacement, carte logique."
+    }
+  };
+  const d = data[opt.sub];
+  // Les AUTRES symptômes du même sous-ensemble PHYSIQUE (toutes
+  // catégories confondues — contexte de diagnostic):
+  const allOpts = Object.values(q.optionsByCat).flat();
+  const others = allOpts.filter(o => o.sub === opt.sub && o.value !== opt.value).map(o => o.label);
+  return {
+    verdict: "eligible",
+    title: d.title,
+    summary: d.summary,
+    cards: [
+      { title: "Autres symptômes du même sous-ensemble", body: `<ul>${others.map(i => `<li>${i}</li>`).join('')}</ul>` },
+      { title: "Notes & Kbase associées", body: `<p><strong>*Couvert</strong> = Sous garantie / AC+ / AC Services / Loi euro / Programme qualité.</p><p>Kbase : <strong>111090</strong> — Procédure panne mixte · <strong>106063</strong> — Traitement répa mixte · <strong>108632</strong> — Rear system · <strong>108633</strong> — Mid system.</p>` }
+    ]
+  };
+}
+
+function getResultSwap(s) {
+  const gen = s["swap-generation"], model = s["swap-model"], part = s["swap-part"], st = s["swap-status"];
+  if (!gen || !model || !part || !st) return { verdict: "not-eligible", title: "?", summary: "?", cards: [] };
+  // Prix swap depuis le label du modèle choisi:
+  const qm = QUESTIONS.find(qq => qq.id === "swap-model");
+  const modelOpt = (qm.optionsByModel[gen] || []).find(o => o.value === model);
+  const px = (modelOpt && modelOpt.swapPrice) ? modelOpt.swapPrice + " €" : null;
+  const priceTxt = px ? ` Coût swap : <strong>${px}</strong>.` : "";
+  let solution, reason;
+  if (part === "modules-4") {
+    solution = "Swap";
+    reason = "4 modules ou plus → toujours Swap (hors garantie comme couvert*)." + priceTxt;
+  } else if (part === "modules-123") {
+    if (st === "covered") { solution = "Repair"; reason = "1 à 3 modules, couvert* → Repair."; }
+    else if (st === "og-cheaper") { solution = "Repair"; reason = "Hors garantie — si € répa < " + (px ? px : "€ swap") + " → Repair." + (px ? " Au-delà, passer en Swap." : ""); }
+    else { solution = "Swap"; reason = "Hors garantie, coût réparation > coût swap → Swap." + priceTxt; }
+  } else if (part === "mid-display" || part === "rear-display") {
+    solution = "Swap";
+    reason = "Mid/Rear + Display → toujours Swap (couvert* ou non)." + priceTxt;
+  } else if (part === "mid-backglass") {
+    // KBase 106063 table: dommage accidentel → WUR; fonctionnel dos verre →
+    // SUR si 1 des 2 réparations couverte, sinon WUR.
+    if (st === "accidental") {
+      solution = "Swap";
+      reason = "Dommage accidentel écran et/ou dos en verre → WUR (Swap) obligatoire, même couvert* (Kbase 106063, dernière ligne du tableau)." + priceTxt + " <em>Attention : Mobile Genius peut bloquer sur ce cas et proposer une réparation. Forcer le Swap.</em>";
+    } else if (st === "fn-covered") {
+      solution = "Repair";
+      reason = "Problème fonctionnel + dos en verre — réparation du système central et du dos en verre autorisée (SUR, Kbase 106063)" + (px ? " car au moins 1 des 2 réparations est couverte* — sinon swap si le total dépasse " + px + "." : " car au moins 1 des 2 réparations est couverte*.");
+    } else {
+      solution = "Swap";
+      reason = "Problème fonctionnel + dos en verre, les 2 réparations hors garantie → WUR (Swap) obligatoire (Kbase 106063 note SUR)." + priceTxt;
+    }
+  } else if (st === "covered") {
+    solution = "Repair";
+    reason = "Couvert* → Repair.";
+  } else if (st === "partial") {
+    solution = "Repair";
+    reason = part === "rear-camera" ? "Au moins 1 pièce sous garantie → Repair." : "Au moins 1 module couvert → Repair.";
+  } else {
+    solution = "Swap";
+    reason = "Hors garantie → Swap." + priceTxt;
+  }
+  const cls = solution === "Swap" ? "not-eligible" : "eligible";
+  return {
+    verdict: cls,
+    title: solution,
+    summary: reason,
+    cards: [{ title: "Notes & Kbase associées", body: "<p><strong>*Couvert</strong> = Sous garantie / AC+ / AC Services / Loi euro / Programme qualité.</p><p>Kbase : <strong>111090</strong> — Procédure panne mixte · <strong>106063</strong> — Traitement répa mixte · <strong>108632</strong> — Rear system · <strong>108633</strong> — Mid system.</p>" }]
+  };
+}
+
+function getResult(s) {
+  const p = PRODUCTS[s.product];
+  let cards = [];
+
+  // --- ÉLIGIBILITÉ EN APPLE STORE ( Genius Bar perspective ) ---
+  // Apple Store peut réparer sous loi EU si:
+  // 1. Apple Store est le VENDEUR (achat sur place ou revendeur agréé) + < 2 ans + défaut → GRATUIT
+  // 2. Apple est le FABRICANT + produit Annexe II + 2-10 ans + défaut → PAYANT (droit à la réparation)
+  // 3. Remplacement antérieur sous garantie → garantie renouvelée 2 ans → GRATUIT
+
+  const isAppleVendor = (s.purchase === "apple-store");
+  const country = s.country || "france";
+  const isFRUE = (country === "france" || country === "ue");
+  const isAnnexII = p.annexII;
+  // Hors UE : pas de garantie légale de conformité FR/UE ni de droit à
+  // la réparation UE — uniquement la garantie commerciale Apple et la
+  // garantie constructeur (1 an, monde entier).
+  const isDefect = (s.condition === "defect" || s.condition === "battery");
+  const isAccidental = (s.condition === "accidental" || s.condition === "liquid");
+  const isUnderWarranty = (s.age === "under-1" || s.age === "1-2");
+  const isYear1 = s.age === "under-1";
+  const isYear2 = s.age === "1-2";
+
+  // Can Apple Store process this under EU law or manufacturer warranty?
+  let canStore = false;
+  let storeReason = "";
+  let storeCost = "";
+
+  if (!isFRUE) {
+    // Hors UE : ni garantie légale de conformité FR/UE, ni droit à la
+    // réparation UE. Apple reste tenu par la garantie constructeur
+    // (1 an, monde entier) et sa garantie commerciale éventuelle.
+    if (isYear1 && isDefect) {
+      canStore = true;
+      storeReason = "Achat hors UE : <strong>garantie constructeur Apple (1 an)</strong> — valable dans le monde entier. Réparation gratuite (défaut de fabrication).";
+      storeCost = "Gratuit (garantie constructeur)";
+    } else {
+      canStore = true;
+      storeReason = "Achat hors UE : la garantie légale de conformité FR/UE et le droit à la réparation UE <strong>ne s'appliquent pas</strong>. Au-delà de la garantie constructeur (1 an), seules la <strong>garantie commerciale Apple</strong> du client (AC+, AppleCare) ou une <strong>réparation payante</strong> au tarif hors garantie sont possibles (+ 90 jours de garantie sur la réparation).";
+      storeCost = "Selon AC+/AppleCare, sinon payant";
+    }
+    const verdictHorsUE = (isYear1 && isDefect) ? "eligible" : "partial";
+    return {
+      verdict: verdictHorsUE,
+      title: (isYear1 && isDefect) ? "Éligible garantie constructeur (achat hors UE)" : "Hors UE — pas de garantie légale FR/UE",
+      summary: `${storeReason} Coût : <strong>${storeCost}</strong>.`,
+      cards: [
+        { title: "Action sur place", tag: verdictHorsUE === "eligible" ? "green" : "orange", tagLabel: storeCost, body: `
+          <p><strong>${(isYear1 && isDefect) ? "Procéder à la réparation." : "Vérifier la couverture AC+/AppleCare du client, sinon proposer un devis payant."}</strong></p>
+          <p>Prendre rendez-vous : <a href="https://www.apple.com/fr/shop/repair" target="_blank" rel="noopener">apple.com/fr/shop/repair</a></p>` }
+      ]
+    };
+  }
+
+  if (isYear1 && isDefect) {
+    // 1ère année : garantie constructeur Apple (1 an) + garantie légale si Apple est vendeur
+    canStore = true;
+    if (isAppleVendor) {
+      storeReason = "<strong>Garantie légale de conformité</strong> (2 ans, vendeur) + <strong>garantie constructeur Apple</strong> (1 an). Apple Store est le vendeur et le fabricant — réparation gratuite.";
+    } else {
+      storeReason = "<strong>Garantie constructeur Apple</strong> (1 an) — Apple répare gratuitement quel que soit le lieu d'achat. La garantie légale reste à la charge du vendeur d'origine, mais le client peut choisir l'Apple Store.";
+    }
+    storeCost = "Gratuit";
+  } else if (isYear2 && isDefect && isAppleVendor) {
+    // 2ème année : seule la garantie légale s'applique (vendeur).
+    // Sans vendeur Apple → ne PAS consommer la chaîne: les branches
+    // apple-replace/apple-repair doivent pouvoir s'évaluer.
+    canStore = true;
+    storeReason = "<strong>Garantie légale de conformité</strong> (2 ans) — Apple Store est le <strong>vendeur</strong>. Présomption d'antériorité du défaut pendant <strong>24 mois</strong> pour un bien neuf (art. L217-7). Garantie constructeur expirée (1 an).";
+    storeCost = "Gratuit";
+  } else if (isAnnexII && (s.age === "2-5" || s.age === "5-10") && isDefect && !["apple-replace", "apple-repair"].includes(s["prior-repair"])) {
+    // Garantie légale EXPIRÉE (> 2 ans sans réparation antérieure). Le
+    // droit à la réparation (directive 2024/1799, Annexe II) oblige le
+    // fabricant à proposer la réparation à prix raisonnable — ce n'est
+    // PAS une prise en charge gratuite. Réparation hors garantie →
+    // 90 jours de garantie Apple sur la réparation.
+    canStore = true;
+    storeReason = `<strong>Garantie légale expirée</strong> (2 ans — aucune réparation ni remplacement antérieur). Apple reste le <strong>fabricant</strong> d'un produit Annexe II (directive 2024/1799) : elle doit proposer la <strong>réparation payante</strong> à un prix raisonnable.`;
+    storeCost = "Payant — tarif hors garantie, + 90 j de garantie";
+  } else if (s["prior-repair"] === "apple-replace" && isDefect) {
+    // Le remplacement sous garantie légale renouvelle 2 ans À COMPTER
+    // du remplacement - MAIS c'est le VENDEUR d'origine qui est tenu
+    // (garantie légale = obligation du vendeur). Si l'achat d'origine
+    // est chez un tiers, le renouvellement profite chez le vendeur,
+    // pas en Apple Store (sauf si Apple a vendu le produit de
+    // remplacement - alors garantie commerciale Apple).
+    const isAppleOrigin = (s.purchase === "apple-store");
+    if (isAppleOrigin && isUnderWarranty) {
+      canStore = true;
+      storeReason = "Appareil acheté chez Apple et remplacé sous garantie — garantie légale <strong>renouvelée 2 ans</strong> à compter du remplacement. Réparation gratuite.";
+      storeCost = "Gratuit";
+    } else if (isAppleOrigin) {
+      canStore = true;
+      storeReason = "Appareil acheté chez Apple et remplacé sous garantie — la garantie légale est <strong>renouvelée 2 ans à compter du remplacement</strong>. Vérifier la date du remplacement : si elle date de moins de 2 ans, réparation gratuite ; au-delà, hors garantie (réparation payante + 90 j de garantie).";
+      storeCost = "Gratuit si remplacement < 2 ans, sinon payant";
+    } else {
+      // Achat d'origine chez un tiers + appareil remplacé par Apple.
+      // Le remplacement au Genius Bar est un SERVICE (pas une vente):
+      // Apple ne devient PAS vendeur du bien de remplacement.
+      // Garantie de service Apple = 90 jours sur le remplacement
+      // (Conditions générales de réparation Apple). La garantie
+      // légale renouvelée (2 ans sur le bien de remplacement,
+      // L217-13 al. 2) incombe au VENDEUR D'ORIGINE.
+      canStore = true;
+      storeReason = "<strong>Vérifier les 90 jours :</strong> le remplacement effectué par Apple est couvert par la <strong>garantie de service Apple de 90 jours</strong> (ou la durée restante de la garantie Apple, la plus longue). Si le remplacement date de <strong>moins de 90 jours</strong>, la réparation est gratuite ici ; sinon, réparation payante (+ 90 j de garantie). La garantie légale renouvelée (2 ans sur le bien de remplacement) incombe au <strong>vendeur d'origine</strong> — carte suivante.";
+      storeCost = "Gratuit si remplacement < 90 j — sinon payant + 90 j";
+    }
+  } else if (s["prior-repair"] === "apple-repair" && isDefect) {
+    // Réparation antérieure par Apple/CSAA. En store, ce qui compte:
+    // 1) rechute du même défaut → gratuit (garantie Apple 90 j sur
+    //    la réparation) ; 2) nouveau défaut → la prolongation légale
+    //    de 12 mois incombe au VENDEUR D'ORIGINE, pas à Apple.
+    canStore = true;
+    storeReason = "<strong>Rechute du même défaut</strong> → gratuit ici (garantie Apple <strong>90 jours</strong> sur la réparation, art. 10(2) dir. 2019/771). <strong>Nouveau défaut + réparation &lt; 12 mois</strong> → garantie légale prolongée chez le <strong>vendeur d'origine</strong> (facture ; Service Public F11094). <strong>Sinon</strong> → réparation payante (+ 90 j de garantie).";
+    storeCost = "Gratuit si rechute · vendeur si < 12 mois · sinon payant";
+  }
+
+  // --- VERDICT PRINCIPAL ---
+  let verdict, title, summary;
+  const isPayantUE = isAnnexII && (s.age === "2-5" || s.age === "5-10") && isDefect && !["apple-replace", "apple-repair"].includes(s["prior-repair"]);
+  const isDateCheck = isDefect && ((s["prior-repair"] === "apple-replace" && (!isUnderWarranty || !isAppleVendor)) || (s["prior-repair"] === "apple-repair"));
+  if (canStore) {
+    verdict = (isPayantUE || isDateCheck) ? "partial" : "eligible";
+    if (isYear1 && isDefect && isAppleVendor) {
+      title = "Éligible garantie constructeur + garantie légale";
+      summary = `<strong>Garantie constructeur Apple</strong> (1 an) + <strong>garantie légale de conformité</strong> (2 ans, vendeur). Apple Store est vendeur et fabricant — réparation gratuite. Coût : <strong>${storeCost}</strong>.`;
+    } else if (isYear1 && isDefect && !isAppleVendor) {
+      title = "Éligible garantie constructeur Apple";
+      summary = `<strong>Garantie constructeur Apple</strong> (1 an) — Apple répare gratuitement quel que soit le lieu d'achat. La garantie légale reste à la charge du vendeur d'origine. Coût : <strong>${storeCost}</strong>.`;
+    } else if (isYear2 && isDefect && isAppleVendor) {
+      title = "Éligible garantie légale de conformité";
+      summary = `<strong>Garantie légale de conformité</strong> (2 ans) — Apple Store est le vendeur. Garantie constructeur expirée (1 an). Présomption d'antériorité pendant 24 mois pour un bien neuf (art. L217-7). Coût : <strong>${storeCost}</strong>.`;
+    } else if (s["prior-repair"] === "apple-replace" && isDefect) {
+      title = isAppleVendor ? (isUnderWarranty ? "Éligible garantie légale renouvelée" : "Garantie renouvelée ? — vérifier la date du remplacement") : "Vérifier : remplacement couvert par les 90 jours de garantie de service ?";
+      summary = `${storeReason} Coût : <strong>${storeCost}</strong>.`;
+    } else if (s["prior-repair"] === "apple-repair" && isDefect) {
+      title = "Réparation Apple : 90 jours ? — vérifier la date";
+      summary = `${storeReason} Coût : <strong>${storeCost}</strong>.`;
+    } else if (isAnnexII && (s.age === "2-5" || s.age === "5-10") && isDefect) {
+      title = "Hors garantie légale — réparation payante possible (droit à la réparation UE)";
+      summary = `Garantie légale <strong>expirée</strong> (2 ans, ${s["prior-repair"] === "third-party" ? 'réparation antérieure par un tiers — la garantie légale n\'a pas été prolongée par Apple' : s["prior-repair"] === "self" ? 'auto-réparation antérieure (Self Service Repair)' : 'aucune réparation ni remplacement antérieur'}). Le droit à la réparation (directive 2024/1799, art. 5) demande au fabricant d'un produit Annexe II de proposer la réparation à <strong>prix raisonnable</strong> (gratuite ou payante — ici hors garantie, au tarif Apple). Nuances : applicable aux contrats conclus à compter du 31/07/2026 (Service Public) ; transposition française en cours au 19/09/2026 — pas encore opposable en droit français, Apple peut l'appliquer à titre commercial. Une réparation effectuée bénéficie de <strong>90 jours de garantie</strong> sur celle-ci. Coût : <strong>${storeCost}</strong>.`;
+    } else {
+      title = "Réparation possible en Apple Store";
+      summary = `${storeReason} Coût : <strong>${storeCost}</strong>.`;
+    }
+  } else {
+    verdict = "not-eligible";
+    if (isYear2 && !isAppleVendor && isDefect) {
+      title = "Garantie constructeur expirée — rediriger vers le vendeur";
+      summary = `Garantie constructeur Apple expirée (1 an). Le <strong>vendeur d'origine</strong> reste responsable de la garantie légale (2ème année). Présomption d'antériorité pendant 24 mois pour un bien neuf (L217-7) ; 12 mois pour un bien d'occasion/reconditionné, ensuite le client doit prouver.`;
+    } else if (isAccidental) {
+      title = "Non couvert par la garantie (constructeur ou légale)";
+      summary = "Dommage accidentel/liquide non couvert. AppleCare+ avec franchise ou tarif hors garantie.";
+    } else if (!isAnnexII && (s.age === "2-5" || s.age === "5-10") && isDefect) {
+      title = "Hors Annexe II — pas d'obligation légale";
+      summary = `${p.name} hors Annexe II de la directive 2024/1799. Apple n'est pas tenue d'accepter la réparation hors garantie.`;
+    } else if (s.age === "over-10") {
+      title = "Garanties expirées";
+      summary = "Garantie constructeur (1 an), garantie légale (2 ans) et droit à la réparation (5–10 ans) expirés. Aucune obligation légale.";
+    } else {
+      title = "Non éligible en Apple Store";
+      summary = "Cette situation n'est pas couverte par la garantie constructeur, la garantie légale ou le droit à la réparation en Apple Store.";
+    }
+  }
+
+  // --- CARTES ---
+
+  // 0. ACTION IMMÉDIATE (Genius Bar)
+  if (canStore) {
+    const storeTag = (verdict === "partial") ? "orange" : "green";
+    const isAppleOrigin = (s.purchase === "apple-store");
+    const isAppleReplaceCheck = (s["prior-repair"] === "apple-replace" && !isUnderWarranty && isAppleOrigin);
+    const isAppleReplaceVendor = (s["prior-repair"] === "apple-replace" && !isAppleOrigin);
+    const storeTitle = (s["prior-repair"] === "apple-repair" && s.age === "2-5") ? "Action Apple Store : rechute → gratuit" :
+      isAppleReplaceVendor ? "Garantie en Apple Store : 90 jours sur la réparation" :
+      (isPayantUE ? "Réparation payante possible — droit à la réparation UE" :
+      (isAppleReplaceCheck ? "Garantie renouvelée ? — vérifier la date du remplacement" : "Action sur place"));
+    const storeLead = (s["prior-repair"] === "apple-repair" && s.age === "2-5") ?
+      "<strong>Rechute du même défaut ?</strong> Apple la répare gratuitement (garantie de 90 jours sur la réparation effectuée). Pour un nouveau défaut, voir la carte suivante." :
+      (isAppleReplaceVendor ?
+        "L'appareil a été acheté chez un tiers : la garantie légale <strong>incombe au vendeur d'origine</strong> (carte suivante). Ici, vérifier si le <strong>remplacement date de moins de 90 jours</strong> — le nouvel appareil est alors couvert par la <strong>garantie de service Apple (90 j)</strong> : réparation gratuite. Sinon, réparation payante (+ 90 j de garantie)." :
+        (isAppleReplaceCheck ?
+        "Remplacement effectué sous garantie : la garantie légale est <strong>renouvelée 2 ans à compter du remplacement</strong>. Vérifier la date du remplacement — si moins de 2 ans, réparation gratuite ici ; sinon, réparation payante (+ 90 j de garantie)." :
+        (isPayantUE ?
+          "Hors garantie légale : réparation possible en Apple Store au <strong>tarif hors garantie</strong> (devis avant intervention) — + 90 jours de garantie sur la réparation. Vérifier aussi la garantie commerciale éventuelle du client." :
+          "Procéder à la réparation.")));
+    cards.push({ title:storeTitle, tag:storeTag, tagLabel:storeCost, body:`
+      <p><strong>${storeLead}</strong></p>
+      <p>Prendre rendez-vous : <a href="https://www.apple.com/fr/shop/repair" target="_blank" rel="noopener">apple.com/fr/shop/repair</a></p>
+      <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+      <div class="expand-content">
+        ${(s["prior-repair"] === "apple-repair" && s.age === "2-5") ? `
+        <p><strong>Garantie service Apple (90 jours) :</strong> contractuelle — Apple garantit la réparation effectuée pendant 90 jours (ou jusqu'à la fin de la garantie légale si elle est plus longue), indépendamment de la garantie légale.</p>
+        <p><strong>Rappel :</strong> une réparation faite <strong>sous garantie légale</strong> prolonge celle-ci de 12 mois (art. 16 dir. 2024/1799, ventes ≥ 31/07/2026) ; une réparation <strong>payante</strong> hors garantie ne la prolonge pas (art. 5).</p>
+        <p><a href="https://www.apple.com/legal/sales-support/terms/repair/generalservice/servicetermsfr" target="_blank" rel="noopener">Conditions Apple</a> · <a href="http://data.europa.eu/eli/dir/2024/1799/oj" target="_blank" rel="noopener">Directive 2024/1799</a></p>
+        ` : isAppleVendor && isUnderWarranty ? `
+        <p><strong>Biens neufs (L217-7) :</strong> présomption d'antériorité pendant <strong>24 mois</strong> (toute la durée de garantie) — c'est au vendeur de prouver le contraire. Le client n'a rien à prouver, ni en 1ère ni en 2ème année.</p>
+        <p><strong>Biens d'occasion / reconditionnés :</strong> présomption limitée à <strong>12 mois</strong> — passé ce délai, le client doit prouver que le défaut existait à la livraison.</p>
+        <p><strong>Si réparation choisie :</strong> garantie prolongée de 6 mois (L217-13). <strong>Si remplacement imposé :</strong> garantie renouvelée 2 ans.</p>
+        <p><a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F11094" target="_blank" rel="noopener">Garantie légale — Service Public</a></p>
+        ` : isAnnexII ? `
+        <p>La directive (UE) 2024/1799 (art. 5) demande au <strong>fabricant</strong> (Apple) de proposer la réparation des produits de l'Annexe II à un prix raisonnable, pendant 5 à 10 ans après l'achat selon le produit (durées fixées par les actes UE de réparabilité). Transposition française au 19/09/2026 : en cours — obligation pas encore opposable en droit français.</p>
+        <p>Apple ne peut pas refuser pour : coût des pièces, réparation antérieure par un tiers.</p>
+        <p><a href="http://data.europa.eu/eli/dir/2024/1799/oj" target="_blank" rel="noopener">Directive 2024/1799</a> · <a href="https://www.service-public.gouv.fr/particuliers/actualites/A19033" target="_blank" rel="noopener">Service Public</a></p>
+        ` : ''}
+      </div>
+    `});
+  } else {
+    let redirectBody = "";
+    if (isYear2 && !isAppleVendor && isDefect) {
+      redirectBody = `
+        <p><strong>Rediriger vers le vendeur d'origine.</strong> La garantie constructeur Apple (1 an) est expirée. Seul le vendeur est responsable de la garantie légale (2ème année).</p>
+        <p>Le vendeur (${s.purchase === "other" ? "Fnac, Darty, Amazon…" : "vendeur d'occasion professionnel"}) doit réparer ou remplacer gratuitement — présomption d'antériorité 24 mois pour un bien neuf (L217-7), 12 mois pour l'occasion.</p>
+        <p>L'Apple Store peut proposer une réparation <strong>payante</strong> hors garantie, mais le client n'a pas à payer pour un défaut couvert par la garantie légale.</p>
+        <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+        <div class="expand-content">
+          <p><strong>2ème année (12–24 mois) :</strong> la garantie constructeur Apple (1 an) est expirée. La garantie légale de conformité (2 ans) continue — présomption d'antériorité 24 mois pour un bien neuf (L217-7), 12 mois pour l'occasion/reconditionné.</p>
+          <p>La garantie légale oppose le client au <strong>vendeur</strong>, pas au fabricant. Si le client a acheté son iPhone chez Fnac, c'est Fnac qui doit réparer ou remplacer gratuitement.</p>
+          <p>Le client peut faire valoir la garantie légale auprès de son vendeur : <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F11094" target="_blank" rel="noopener">Service Public</a></p>
+          <p>Si le vendeur refuse : <a href="https://www.europe-consommateurs.eu/thematiques/garanties/" target="_blank" rel="noopener">Europe Consommateurs</a> · <a href="https://signal.conso.gouv.fr/" target="_blank" rel="noopener">SignalConso</a></p>
+        </div>
+      `;
+    } else if (isAccidental) {
+      redirectBody = `
+        <p><strong>Dommage non couvert par la loi européenne.</strong> La garantie légale et le droit à la réparation ne couvrent que les défauts de conformité, pas les dommages accidentels ou liquides.</p>
+        <p>Options : <strong>AppleCare+</strong> (franchise ${p.acScreen} écran / ${p.acOther} autre) · <strong>Tarif hors garantie</strong> · <a href="https://repairprice.popalazerk.com" target="_blank" rel="noopener">Voir les tarifs</a></p>
+        <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+        <div class="expand-content">
+          <p>La garantie légale de conformité couvre uniquement les défauts existant au moment de la livraison. Un écran cassé ou un dommage liquide n'est pas un défaut de conformité.</p>
+          <p>AppleCare+ couvre les dommages accidentels avec franchise (2 incidents/12 mois). Sans AppleCare+, le tarif hors garantie s'applique.</p>
+          <table class="price-table">
+            <tr><th>Produit</th><th>Écran/verre</th><th>Autre dommage</th></tr>
+            <tr><td>iPhone</td><td>29 €</td><td>99 €</td></tr>
+            <tr><td>iPad</td><td>29 €</td><td>49–99 €</td></tr>
+            <tr><td>Mac</td><td>99 €</td><td>259 €</td></tr>
+            <tr><td>MacBook Neo</td><td>59 €</td><td>179 €</td></tr>
+            <tr><td>Apple Watch</td><td>—</td><td>65–75 €</td></tr>
+            <tr><td>AirPods</td><td>—</td><td>29 €</td></tr>
+            <tr><td>Vision Pro</td><td>—</td><td>299 €</td></tr>
+          </table>
+        </div>
+      `;
+    } else if (!isAnnexII && (s.age === "2-5" || s.age === "5-10") && isDefect) {
+      redirectBody = `
+        <p><strong>${p.name} hors Annexe II.</strong> Apple n'est pas tenue d'accepter la réparation hors garantie pour ce produit.</p>
+        <p>Alternatives : <a href="https://www.apple.com/fr/shop/repair" target="_blank" rel="noopener">Devis Apple Store</a> (payant) · <a href="https://www.label-qualirepar.fr/" target="_blank" rel="noopener">Réparateur QualiRépar</a> (bonus 15–60€) · Réparateur indépendant</p>
+        <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+        <div class="expand-content">
+          <p>La directive (UE) 2024/1799 ne couvre que les produits listés à l'Annexe II (smartphones, tablettes, réfrigérateurs, lave-linge, etc.). Les ${p.name}, Apple Watch, AirPods et Vision Pro ne figurent pas dans cette liste.</p>
+          <p>Apple peut accepter une réparation payante à sa discrétion, mais n'y est pas obligée par la loi.</p>
+          <p>En France, le <strong>bonus réparation</strong> (15–60€) est disponible chez les réparateurs labellisés QualiRépar pour 73 catégories de produits.</p>
+          <p><a href="https://www.label-qualirepar.fr/" target="_blank" rel="noopener">QualiRépar</a> · <a href="https://epargnonsnosressources.gouv.fr/" target="_blank" rel="noopener">Plateforme ADEME</a></p>
+        </div>
+      `;
+    } else if (s.age === "over-10") {
+      redirectBody = `
+        <p><strong>Aucune obligation légale.</strong> Garantie légale (2 ans) et droit à la réparation (5–10 ans) expirés.</p>
+        <p>Alternatives : <a href="https://www.label-qualirepar.fr/" target="_blank" rel="noopener">Réparateur QualiRépar</a> (bonus 15–60€) · <a href="https://epargnonsnosressources.gouv.fr/" target="_blank" rel="noopener">Plateforme ADEME</a> · Réparateur indépendant</p>
+        <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+        <div class="expand-content">
+          <p>Au-delà de 10 ans, aucune loi n'oblige Apple ou un vendeur à réparer le produit. La réparation est toujours possible à titre commercial, mais au prix fixé par le réparateur.</p>
+          <p>Le bonus réparation français (loi AGEC) reste disponible chez les réparateurs QualiRépar, quelle que soit l'ancienneté du produit.</p>
+        </div>
+      `;
+    } else {
+      redirectBody = `
+        <p><strong>Pas d'éligibilité en Apple Store sous la loi européenne.</strong></p>
+        <p>Alternatives : <a href="https://www.label-qualirepar.fr/" target="_blank" rel="noopener">Réparateur QualiRépar</a> · <a href="https://epargnonsnosressources.gouv.fr/" target="_blank" rel="noopener">Plateforme ADEME</a> · <a href="https://www.apple.com/fr/shop/repair" target="_blank" rel="noopener">Devis Apple Store</a></p>
+      `;
+    }
+    cards.push({ title:"Rediriger le client", tag:"red", tagLabel:"Non éligible", body: redirectBody });
+  }
+
+  // 1. ÉLIGIBILITÉ CHEZ LE REVENDEUR (loi européenne)
+  let revendeurEligible = false;
+  let revendeurReason = "";
+  let revendeurCost = "";
+
+  if (isUnderWarranty && isDefect && s.purchase !== "secondhand") {
+    revendeurEligible = true;
+    revendeurReason = `Le <strong>vendeur</strong> (${s.purchase === "apple-store" ? "Apple Store" : "le magasin d'achat"}) est responsable de la garantie légale de conformité (2 ans).`;
+    revendeurCost = "Gratuit";
+  } else if (isUnderWarranty && isDefect && s.purchase === "secondhand") {
+    revendeurEligible = true;
+    revendeurReason = "Si achat à un <strong>professionnel</strong> : garantie légale de 2 ans. Si achat entre particuliers : pas de garantie légale.";
+    revendeurCost = "Gratuit (si pro)";
+  } else if (s["prior-repair"] === "apple-repair" && isDefect && (s.age === "2-5" || s.age === "5-10") && isAnnexII) {
+    revendeurEligible = true;
+    revendeurReason = `<strong>Garantie légale expirée</strong> (2 ans), MAIS la réparation antérieure a <strong>prolongé la garantie légale de 12 mois</strong> à compter de la réparation (art. 16 dir. 2024/1799 — ventes ≥ 31/07/2026). Cette prolongation incombe au <strong>vendeur d'origine</strong> (pas à Apple) : si elle court encore (réparation < 12 mois), le vendeur prend en charge ; sinon, réparation payante chez Apple (droit à la réparation UE, tarif hors garantie + 90 j).`;
+    revendeurCost = "Vendeur si réparation < 12 mois, sinon payant";
+  } else if (isAnnexII && (s.age === "2-5" || s.age === "5-10") && isDefect) {
+    revendeurEligible = true;
+    revendeurReason = `<strong>Garantie légale expirée</strong> (2 ans sans réparation antérieure) — le vendeur n'est plus responsable. En tant que <strong>fabricant</strong> d'un produit Annexe II, Apple doit proposer la réparation à <strong>prix raisonnable</strong> (directive 2024/1799, art. 5 — payante ici, au tarif hors garantie ; transposition FR en cours). Le revendeur peut servir d'intermédiaire.`;
+    revendeurCost = "Payant — tarif hors garantie";
+  }
+
+      if (s["prior-repair"] === "apple-replace" && !isAppleVendor) {
+    cards.push({ title:"Vendeur d'origine — garantie légale renouvelée (2 ans)", tag:"green", tagLabel:"Chez le vendeur d'origine", body:`
+      <p>Le <strong>remplacement sous garantie</strong> fait courir un <strong>nouveau délai de garantie légale de 2 ans attaché au bien de remplacement</strong>, à compter du jour où il est <strong>délivré</strong> (art. L217-13 al. 2 du code de la consommation ; Service Public F11094). Ce délai incombe au <strong>vendeur d'origine</strong> (facture d'achat) — <strong>pas à Apple</strong> : le remplacement au Genius Bar est un <strong>service</strong>, pas une vente, Apple ne devient pas vendeur du bien de remplacement.</p>
+      <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+      <div class="expand-content">
+        <p><strong>En pratique :</strong> orienter le client vers son vendeur d'origine avec la <strong>facture d'achat</strong> (+ preuve du remplacement Apple : bon de service / facture du remplacement). Si le vendeur et Apple refusent tous deux, réparation payante au tarif hors garantie (+ 90 jours de garantie sur la réparation) — recours possibles (SignalConso, médiation de la consommation).</p>
+        <p><strong>Garantie Apple sur le remplacement :</strong> « Nous garantissons nos réparations et nos pièces de remplacement pendant 90 jours ou pendant la durée restante de votre garantie Apple, la période la plus longue étant prise en compte » (Conditions générales de réparation Apple). Passé ce délai, Apple n'a plus d'obligation contractuelle sur l'appareil de remplacement.</p>
+        <p><a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F11094" target="_blank" rel="noopener">Service Public F11094</a> · <a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000044142545" target="_blank" rel="noopener">L217-13</a></p>
+      </div>` });
+  }
+
+if (s["prior-repair"] === "apple-repair" && s.age === "2-5") {
+    cards.push({ title:"Nouveau défaut chez le vendeur — garantie prolongée", tag:"green", tagLabel:"Chez le vendeur d'origine", body:`
+      <p><strong>Ce n'est pas une rechute</strong> (nouveau défaut) et la réparation Apple date de <strong>moins de 12 mois</strong> : la garantie légale est <strong>prolongée de 12 mois</strong> à compter de la réparation (art. 16 dir. 2024/1799, ventes ≥ 31/07/2026 ; SP F11094). Cette prolongation incombe au <strong>vendeur d'origine</strong>, pas à Apple → orienter le client vers son vendeur avec sa facture.</p>
+      <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+      <div class="expand-content">
+        <p><strong>Le client garde la facture de la réparation Apple</strong> : c'est la preuve de la date qui déclenche la prolongation de 12 mois.</p>
+        <p><strong>En pratique :</strong> le client s'adresse au vendeur (Fnac, Darty, Amazon…) qui doit réparer ou remplacer gratuitement. Si le vendeur refuse, il reste la réparation payante en Apple Store au tarif hors garantie (+ 90 jours de garantie sur la réparation).</p>
+        <p><strong>Syntaxe :</strong> la prolongation démarre à la date de la réparation, pas de l'achat ; elle ne joue qu'<strong>une seule fois</strong> (art. 21 dir. 2024/1799).</p>
+      </div>` });
+  }
+
+// Carte revendeur supprimée pour le scénario "réparé par Apple + 2-5 ans" :
+// la règle (prolongation 12 mois, vendeur d'origine) est déjà portée par la
+// carte "Nouveau défaut chez le vendeur" ci-dessus — éviter la répétition.
+const revendeurRedondant =
+    (s["prior-repair"] === "apple-repair" && s.age === "2-5") ||
+    (s.purchase === "apple-store" && isUnderWarranty && isDefect) ||
+    (s["prior-repair"] === "apple-replace" && !isUnderWarranty && isDefect) ||
+    (isUnderWarranty && isDefect && s.purchase !== "secondhand") ||
+    ((s.age === "2-5" || s.age === "5-10") && isDefect &&
+     !["apple-repair", "apple-replace"].includes(s["prior-repair"]));
+  if (revendeurEligible && !revendeurRedondant) {
+    cards.push({ title:"Éligibilité chez le revendeur — Loi européenne", tag:"green", tagLabel:revendeurCost, body:`
+      <p>${revendeurReason}</p>
+      <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+      <div class="expand-content">
+        ${isUnderWarranty ? `
+        <p><strong>Garantie légale de conformité (2 ans) :</strong> le vendeur doit réparer ou remplacer gratuitement tout défaut de conformité existant au moment de la livraison.</p>
+        <p><strong>Presomption (L217-7) :</strong> 24 mois pour un bien neuf, 12 mois pour un bien d'occasion/reconditionné. Passé la présomption, c'est au client de prouver l'antériorité du défaut.</p>
+        <p><strong>Si réparation choisie :</strong> garantie prolongée de 12 mois (Service Public F11094; art. 16 directive 2024/1799 — ventes ≥ 31/07/2026).</p>
+        <p><strong>Si remplacement imposé :</strong> garantie renouvelée 2 ans.</p>
+        <p><a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F11094" target="_blank" rel="noopener">Service Public</a> · <a href="https://www.legifrance.gouv.fr/codes/id/LEGIARTI000032225325/" target="_blank" rel="noopener">Code de la consommation</a></p>
+        ` : `
+        <p><strong>Droit à la réparation (directive 2024/1799) :</strong> le fabricant (Apple) doit réparer à prix raisonnable pendant 5 à 10 ans après l'achat, pour les produits de l'Annexe II.</p>
+        <p>Le revendeur n'est pas obligé de faire la réparation lui-même, mais peut orienter le client vers Apple ou un réparateur agréé.</p>
+        <p><a href="http://data.europa.eu/eli/dir/2024/1799/oj" target="_blank" rel="noopener">Directive 2024/1799</a></p>
+        `}
+      </div>
+    `});
+  } else if (!canStore) {
+    cards.push({ title:"Éligibilité chez le revendeur — Loi européenne", tag:"red", tagLabel:"Non éligible", body:`
+      <p>Aucune obligation légale de réparation pour le revendeur dans cette situation.</p>
+      <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+      <div class="expand-content">
+        ${isAccidental ? "<p>Les dommages accidentels et liquides ne sont couverts ni par la garantie légale, ni par le droit à la réparation. Le revendeur n'a aucune obligation.</p>" : ""}
+        ${!isAnnexII && (s.age === "2-5" || s.age === "5-10") ? `<p>${p.name} n'étant pas dans l'Annexe II, le fabricant n'est pas obligé de réparer. Le revendeur non plus.</p>` : ""}
+        ${s.age === "over-10" ? "<p>Garantie légale (2 ans) et droit à la réparation (5–10 ans) expirés. Aucune obligation pour le revendeur.</p>" : ""}
+        <p>Une réparation <strong>commerciale</strong> (payante) reste possible chez le revendeur ou un réparateur indépendant.</p>
+      </div>
+    `});
+  }
+
+  // 2. BATTERY SPECIFIC
+  if (s.condition === "battery") {
+    cards.push({ title:"Batterie < 80%", tag:"green", tagLabel:"Batterie", body:`
+      <p><strong>Sous garantie (< 2 ans) :</strong> batterie < 80% = défaut de conformité probable → remplacement gratuit par le vendeur.</p>
+      <p><strong>Avec AppleCare+ / One :</strong> remplacement gratuit.</p>
+      <p><strong>Hors garantie, sans AppleCare :</strong> remplacement payant au tarif forfaitaire.</p>
+      <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+      <div class="expand-content">
+        <p>Apple remplace gratuitement la batterie lorsqu'elle conserve moins de 80% de sa capacité originale, avec la garantie légale, AppleCare+ ou AppleCare One.</p>
+        <p><strong>Sous garantie légale :</strong> une batterie qui tombe sous 80% avant 2 ans peut être considérée comme un défaut de conformité. Présomption d'antériorité 24 mois pour un bien neuf (L217-7) — c'est au vendeur de prouver l'usure normale. Pour un bien d'occasion, la présomption est de 12 mois.</p>
+        <p>Sans AppleCare et hors garantie, le remplacement est payant (ex: 89€ iPhone, 289€ MacBook Pro 16"). Voir <a href="https://repairprice.popalazerk.com" target="_blank" rel="noopener">l'outil de tarifs</a>.</p>
+      </div>
+    `});
+  }
+
+  // 3. DOMMAGES ACCIDENTELS / LIQUIDE
+  if (s.condition === "accidental" || s.condition === "liquid") {
+    const fee = s.condition === "liquid" ? p.acOther : p.acOther;
+    cards.push({ title:"Dommage accidentel / liquide", tag:"orange", tagLabel:"Hors garantie", body:`
+      <p><strong>Garantie légale :</strong> ne couvre pas. <strong>AppleCare+ :</strong> franchise ${p.acScreen} (écran) / ${p.acOther} (autre). <strong>Sans AppleCare :</strong> tarif hors garantie.</p>
+      <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+      <div class="expand-content">
+        <p>La garantie légale de conformité couvre uniquement les défauts existant au moment de la livraison — pas les dommages accidentels ou liquides.</p>
+        <p>AppleCare+ et AppleCare One couvrent les dommages accidentels avec une franchise fixe au lieu du tarif complet hors garantie.</p>
+        <table class="price-table">
+          <tr><th>Produit</th><th>Écran/verre</th><th>Autre dommage</th></tr>
+          <tr><td>iPhone</td><td>29 €</td><td>99 €</td></tr>
+          <tr><td>iPad</td><td>29 €</td><td>49–99 €</td></tr>
+          <tr><td>Mac</td><td>99 €</td><td>259 €</td></tr>
+          <tr><td>MacBook Neo</td><td>59 €</td><td>179 €</td></tr>
+          <tr><td>Apple Watch</td><td>—</td><td>65–75 €</td></tr>
+          <tr><td>AirPods</td><td>—</td><td>29 €</td></tr>
+          <tr><td>Vision Pro</td><td>—</td><td>299 €</td></tr>
+        </table>
+        <p>AppleCare One (20,99€/mois, 3 produits) inclut aussi la garantie perte ou vol : franchise 129€ (iPhone/iPad), 119€ (Apple Watch).</p>
+        <p><a href="https://www.apple.com/legal/sales-support/terms/repair/generalservice/servicetermsfr" target="_blank" rel="noopener">Conditions générales Apple</a> · <a href="https://repairprice.popalazerk.com" target="_blank" rel="noopener">Tarifs complets</a></p>
+      </div>
+    `});
+  }
+
+  // 4. RÉPARATION OU REMPLACEMENT ANTÉRIEUR
+  const pr = s["prior-repair"];
+  // Cartes "antérieur par Apple" masquées quand la carte Action + la carte
+  // Vendeur portent déjà l'info (scénario réparé par Apple, 2-5 ans) :
+  // éviter la 4e/5e répétition de la règle rechute / 12 mois / payant.
+  const priorAppleCardsSuppressed = (pr === "apple-repair");
+  // "Remplacement antérieur par Apple" : redondant dès qu'une autre carte
+  // porte déjà la règle du renouvellement 2 ans (carte Vendeur, carte
+  // Action "vérifier la date", ou verdict sous garantie).
+  const priorReplaceSuppressed = (pr === "apple-replace" && (isDefect || s.purchase !== "apple-store"));
+  if (pr === "apple-repair" && !priorAppleCardsSuppressed) {
+    cards.push({ title:"Réparation antérieure par Apple", tag:"green", tagLabel:"Voir détail", body:`
+      <p><strong>Si la réparation était sous garantie légale (défaut de conformité, 2 ans) :</strong> garantie prolongée d'<strong>un an</strong> (directive 2024/1799, art. 16). <strong>Le vendeur</strong> reste responsable de cette extension, pas Apple en tant que fabricant.</p>
+      <p><strong>Si la réparation était hors garantie (payante) :</strong> pas de prolongation de garantie légale. Garantie commerciale Apple de 90 jours sur la réparation uniquement.</p>
+      <p><strong>Garantie service Apple (90 jours)</strong> : s'ajoute dans les deux cas — Apple garantit la réparation effectuée pendant 90 jours.</p>
+      <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+      <div class="expand-content">
+        <h4 style="font-size:13px;font-weight:600;margin:0 0 6px;">Réparation sous garantie légale (art. 16, directive 2024/1799)</h4>
+        <p>Si le client a choisi la réparation plutôt que le remplacement pendant la garantie légale de conformité (2 ans), la garantie est <strong>prolongée de 6 mois</strong> à compter de la restitution (L217-13; 12 mois UE pour les ventes à partir du 31/07/2026).</p>
+        <p><strong>Qui est responsable de l'extension ?</strong> Le <strong>vendeur</strong> (Apple Store si achat sur place, Fnac/Darty si achat ailleurs). L'article 16 modifie la directive 2019/771 sur la vente de biens — c'est la relation vendeur-acheteur qui est concernée, pas le fabricant.</p>
+        <p>Exemple : achat en janvier 2026 chez Fnac, défaut en juin 2027 (sous garantie), Fnac envoie chez Apple pour réparation → garantie prolongée de 6 mois, jusqu'en décembre 2027 (L217-13). <strong>Fnac reste responsable</strong> de cette extension. Le client s'adresse à Fnac en cas de nouveau défaut.</p>
+        <p>Exemple : achat en janvier 2026 en Apple Store, défaut en juin 2027 → garantie prolongée de 6 mois, jusqu'en décembre 2027 (L217-13). <strong>Apple Store est responsable</strong> (vendeur et fabricant).</p>
+        <h4 style="font-size:13px;font-weight:600;margin:12px 0 6px;">Réparation hors garantie (art. 5)</h4>
+        <p>Une réparation payante effectuée après la période de garantie (droit à la réparation) ne prolonge <strong>pas</strong> la garantie légale. L'article 16 (directive 2024/1799) ne s'applique pas.</p>
+        <p>Exemple : achat en janvier 2024, écran cassé en juin 2026 (hors garantie), réparation payante → pas de prolongation. Garantie Apple de 90 jours sur la réparation uniquement.</p>
+        <h4 style="font-size:13px;font-weight:600;margin:12px 0 6px;">Garantie service Apple (90 jours)</h4>
+        <p>Dans tous les cas, Apple garantit la réparation effectuée pendant 90 jours (ou jusqu'à la fin de la garantie légale si plus longue). Cette garantie est <strong>contractuelle</strong> (Apple en tant que réparateur), indépendante de la garantie légale.</p>
+        <p><a href="http://data.europa.eu/eli/dir/2024/1799/oj" target="_blank" rel="noopener">Directive 2024/1799, art. 5 et 16</a> · <a href="https://www.service-public.gouv.fr/particuliers/actualites/A19033" target="_blank" rel="noopener">Service Public</a> · <a href="https://www.apple.com/legal/sales-support/terms/repair/generalservice/servicetermsfr" target="_blank" rel="noopener">Conditions Apple</a></p>
+      </div>
+    `});
+  } else if (pr === "apple-replace" && !priorReplaceSuppressed) {
+    cards.push({ title:"Remplacement antérieur par Apple", tag:"green", tagLabel:"Garantie renouvelée", body:`
+      <p><strong>Effet sur la garantie :</strong> si le vendeur a <strong>imposé</strong> le remplacement pendant la garantie légale, celle-ci est <strong>renouvelée pour 2 ans</strong> sur l'appareil de remplacement.</p>
+      <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+      <div class="expand-content">
+        <p>Le remplacement imposé par le vendeur (et non choisi par le client) renouvelle la garantie légale de conformité pour <strong>2 ans</strong> à compter de la date de remplacement (art. L217-11 du Code de la consommation).</p>
+        <p>Exemple : achat en janvier 2026, remplacement imposé en juin 2026 → garantie sur le nouvel appareil jusqu'en juin 2028.</p>
+        <p><strong>Neuf ou reconditionné ?</strong> Apple fournit un appareil « constitué de pièces d'origine Apple neuves et/ou précédemment utilisées, testées et répondant aux exigences fonctionnelles d'Apple ». En pratique, la majorité des remplacements sont des appareils reconditionnés équivalents au modèle du client.</p>
+        <p><a href="https://www.legifrance.gouv.fr/codes/id/LEGIARTI000032225325/" target="_blank" rel="noopener">Art. L217-11 Code de la consommation</a> · <a href="https://www.apple.com/legal/sales-support/terms/repair/generalservice/servicetermsfr" target="_blank" rel="noopener">Conditions Apple</a></p>
+      </div>
+    `});
+  } else if (pr === "third-party" || pr === "self") {
+    const isSelf = pr === "self";
+    cards.push({ title:`Réparation antérieure ${isSelf ? "(self-service)" : "(tiers)"}`, tag:"orange", tagLabel:"Attention", body:`
+      <p><strong>Directive 2024/1799 :</strong> Apple ne peut pas refuser une réparation au seul motif qu'un tiers a déjà réparé. Informer Apple de toute modification.</p>
+      <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+      <div class="expand-content">
+        <p>La directive interdit aux fabricants de refuser une réparation parce qu'un tiers (ou le consommateur lui-même) a déjà réparé le produit.</p>
+        <p>Apple peut toutefois facturer le coût du diagnostic (art. 4(3) : coûts réels du service, annoncé à l'avance) si : le produit ne requiert pas de réparation, la panne résulte de logiciels ou de pièces non-Apple, ou des dommages accidentels. La garantie n'est pas affectée par une réparation Self Service Repair (si les instructions Apple sont suivies), mais tout dommage causé pendant l'opération ne sera pas couvert. Une réparation par un tiers non agréé peut affecter la garantie pour les dommages causés par cette réparation.</p>
+        <p>Apple doit être informée de toute modification non autorisée ou réparation par un tiers lors de la commande de service.</p>
+        <p><a href="http://data.europa.eu/eli/dir/2024/1799/oj" target="_blank" rel="noopener">Directive, considérant 24</a> · <a href="https://www.apple.com/legal/sales-support/terms/repair/generalservice/servicetermsfr" target="_blank" rel="noopener">Conditions Apple</a></p>
+      </div>
+    `});
+  }
+
+  // 5. DURÉE DE GARANTIE APRÈS RÉPARATION (contextuel selon le scénario)
+  let garantApresBody = "";
+  // Scénario "réparé par Apple + 2-5 ans" : la carte Action + la carte
+  // Vendeur couvrent déjà le sort de la garantie (rechute 90 j /
+  // prolongation 12 mois / payant sans prolongation) — pas de carte
+  // générique supplémentaire.
+  const skipGarantApres = (s["prior-repair"] === "apple-repair" && s.age === "2-5") ||
+    (s["prior-repair"] === "apple-replace" && isDefect);
+  if (isYear1 && isDefect && isAppleVendor && !skipGarantApres) {
+    // Achat Apple Store + réparation 1ère année = sous garantie légale
+    garantApresBody = `
+      <table class="price-table">
+        <tr><th></th><th>Garantie légale</th><th>Garantie Apple</th></tr>
+        <tr><td><strong>Réparation choisie</strong></td><td><strong>+6 mois</strong> (L217-13, ventes avant le 31/07/2026)<br><strong>+12 mois</strong> (art. 16 dir. 2024/1799, ventes à partir du 31/07/2026)<br>à compter de la réparation<br>Responsable : Apple Store (vendeur)</td><td>90 jours sur la réparation</td></tr>
+        <tr><td><strong>Remplacement imposé</strong></td><td><strong>Renouvelée 2 ans</strong> (art. L217-11)<br>à compter du remplacement<br>Responsable : Apple Store (vendeur)</td><td>90 jours sur la réparation</td></tr>
+      </table>
+      <p>Apple Store est <strong>vendeur et fabricant</strong> : la réparation est effectuée sous garantie légale de conformité. L'art. 16 (2024/1799) s'applique → garantie prolongée de 12 mois (une seule fois).</p>
+      <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+      <div class="expand-content">
+        <p>La réparation sous garantie légale prolonge la garantie de <strong>12 mois</strong> (Service Public F11094 ; art. 16, directive 2024/1799 — ventes à partir du 31/07/2026). Apple Store étant le vendeur, il est responsable de cette extension.</p>
+        <p>Exemple : achat en Apple Store en janvier 2026, défaut en juin 2026, réparation → garantie jusqu'en décembre 2026 (2 ans + 6 mois).</p>
+        <p>Si le vendeur impose le remplacement : garantie renouvelée 2 ans à compter du remplacement (art. L217-11).</p>
+        <p><a href="http://data.europa.eu/eli/dir/2024/1799/oj" target="_blank" rel="noopener">Directive 2024/1799, art. 16</a> · <a href="https://www.legifrance.gouv.fr/codes/id/LEGIARTI000032225325/" target="_blank" rel="noopener">Art. L217-11</a></p>
+      </div>
+    `;
+  } else if (isYear1 && isDefect && !isAppleVendor) {
+    // Achat ailleurs + réparation en Apple Store 1ère année = sous garantie constructeur
+    garantApresBody = `
+      <table class="price-table">
+        <tr><th></th><th>Garantie légale (vendeur)</th><th>Garantie Apple (constructeur)</th></tr>
+        <tr><td><strong>Après réparation en Apple Store</strong></td><td><strong>Inchangée</strong> — continue jusqu'à 2 ans<br>Responsable : ${s.purchase === "other" ? "le magasin d'achat" : "le vendeur d'origine"}<br>(art. 16 ne s'applique pas)</td><td><strong>90 jours</strong> sur la réparation</td></tr>
+      </table>
+      <div class="callout warn"><p><strong>Attention :</strong> la réparation est effectuée sous <strong>garantie constructeur Apple</strong> (1 an), pas sous garantie légale. L'art. 16 (prolongation de 12 mois) ne s'applique pas car la réparation n'est pas faite dans le cadre de la garantie légale de conformité.</p></div>
+      <p>La garantie légale avec le vendeur d'origine (${s.purchase === "other" ? "Fnac, Darty…" : "vendeur"}) <strong>continue normalement</strong> jusqu'à 2 ans après l'achat. En cas de nouveau défaut, le client doit s'adresser à son vendeur.</p>
+      <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+      <div class="expand-content">
+        <p><strong>Pourquoi l'art. 16 ne s'applique pas ?</strong> L'article 16 modifie la directive 2019/771 sur la vente de biens — il prolonge la garantie légale de conformité <strong>uniquement</strong> lorsqu'une réparation est effectuée "dans le cadre de la garantie légale" (art. 10, directive 2019/771). Ici, la réparation est faite sous la garantie constructeur Apple (contractuelle, 1 an), pas sous la garantie légale. L'extension ne s'applique donc pas.</p>
+        <p><strong>Garantie légale (vendeur) :</strong> continue jusqu'à 2 ans après l'achat, sans prolongation. Le client conserve tous ses droits auprès de son vendeur.</p>
+        <p><strong>Garantie Apple (constructeur) :</strong> 90 jours sur la réparation effectuée. Expire 1 an après l'achat (déjà expirée si la réparation est en fin de 1ère année).</p>
+        <p>Exemple : achat chez Fnac en janvier 2026, panne en juin 2026, réparation en Apple Store (garantie constructeur) → garantie légale Fnac jusqu'en janvier 2028 (inchangée). Garantie Apple 90 jours sur la réparation. En cas de nouveau défaut en 2027, le client s'adresse à Fnac (garantie légale, 2ème année).</p>
+        <p><a href="http://data.europa.eu/eli/dir/2024/1799/oj" target="_blank" rel="noopener">Directive 2024/1799, art. 16</a> · <a href="https://www.apple.com/legal/sales-support/terms/repair/generalservice/servicetermsfr" target="_blank" rel="noopener">Conditions Apple</a></p>
+      </div>
+    `;
+  } else if (isYear2 && isDefect && isAppleVendor) {
+    // Achat Apple Store + réparation 2ème année = sous garantie légale
+    garantApresBody = `
+      <table class="price-table">
+        <tr><th></th><th>Garantie légale</th><th>Garantie Apple</th></tr>
+        <tr><td><strong>Réparation choisie</strong></td><td><strong>+6 mois</strong> (L217-13, ventes avant le 31/07/2026)<br><strong>+12 mois</strong> (art. 16 dir. 2024/1799, ventes à partir du 31/07/2026)<br>à compter de la réparation<br>Responsable : Apple Store (vendeur)</td><td>90 jours sur la réparation</td></tr>
+        <tr><td><strong>Remplacement imposé</strong></td><td><strong>Renouvelée 2 ans</strong> (art. L217-11)<br>à compter du remplacement<br>Responsable : Apple Store (vendeur)</td><td>90 jours sur la réparation</td></tr>
+      </table>
+      <p>Apple Store est le <strong>vendeur</strong> : la réparation est sous garantie légale. L'art. 16 (2024/1799) s'applique → garantie prolongée de 12 mois (une seule fois). Garantie constructeur expirée (1 an).</p>
+      <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+      <div class="expand-content">
+        <p>La réparation sous garantie légale prolonge la garantie de <strong>12 mois</strong> (Service Public F11094 ; art. 16, directive 2024/1799 — ventes à partir du 31/07/2026). Apple Store étant le vendeur, il est responsable.</p>
+        <p>Exemple : achat en Apple Store en janvier 2026 (avant le 31/07/2026), défaut en juin 2027 (2ème année), réparation → garantie prolongée de 6 mois (L217-13), jusqu'en décembre 2027.</p>
+        <p><a href="http://data.europa.eu/eli/dir/2024/1799/oj" target="_blank" rel="noopener">Directive 2024/1799, art. 16</a></p>
+      </div>
+    `;
+  } else if ((s.age === "2-5" || s.age === "5-10") && isDefect) {
+    // Hors garantie — réparation payante
+    garantApresBody = `
+      <table class="price-table">
+        <tr><th></th><th>Garantie légale</th><th>Garantie Apple</th></tr>
+        <tr><td><strong>Réparation payante (hors garantie)</strong></td><td><strong>Aucune prolongation</strong> (art. 5 : le droit à la réparation ne prolonge pas la garantie)</td><td><strong>90 jours</strong> sur la réparation</td></tr>
+      </table>
+      <p>La réparation est <strong>payante</strong> (droit à la réparation, art. 5). L'art. 16 ne s'applique pas — pas de prolongation de garantie légale. Apple garantit uniquement la réparation pendant 90 jours.</p>
+      <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+      <div class="expand-content">
+        <p>L'art. 16 prolonge la garantie légale uniquement pour les réparations effectuées <strong>dans le cadre de la garantie légale de conformité</strong> (pendant les 2 ans). Une réparation payante hors garantie relève de l'art. 5 (droit à la réparation) — pas de prolongation.</p>
+        <p>Apple offre une garantie commerciale de 90 jours sur la réparation effectuée, indépendante de la garantie légale.</p>
+        <p><a href="http://data.europa.eu/eli/dir/2024/1799/oj" target="_blank" rel="noopener">Directive 2024/1799, art. 5 et 16</a></p>
+      </div>
+    `;
+  } else if (isAccidental) {
+    // Dommage accidentel — pas de garantie légale
+    garantApresBody = `
+      <table class="price-table">
+        <tr><th></th><th>Garantie légale (vendeur d'origine)</th><th>Garantie Apple</th></tr>
+        <tr><td><strong>Remplacement payant (dommage accidentel)</strong></td><td><strong>Inchangée</strong> — le vendeur d'origine reste responsable<br>Apple ne devient PAS le nouveau vendeur<br>(art. 16 et L217-11 ne s'appliquent pas)</td><td><strong>90 jours</strong> sur le remplacement</td></tr>
+      </table>
+      <div class="callout warn"><p><strong>Important :</strong> un remplacement payant pour dommage accidentel est un <strong>contrat de service commercial</strong> avec Apple, pas un acte de garantie légale. Le client n'a pas "acheté" un nouvel iPhone — il a payé un service. Le vendeur d'origine (ex: Fnac) reste le seul responsable de la garantie légale de conformité.</p></div>
+      <p>Apple garantit l'appareil de remplacement pendant <strong>90 jours</strong> (garantie commerciale). La garantie légale avec le vendeur d'origine <strong>continue normalement</strong> jusqu'à expiration des 2 ans après l'achat initial.</p>
+      <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+      <div class="expand-content">
+        <p><strong>Pourquoi le vendeur d'origine reste-t-il responsable ?</strong> La garantie légale de conformité lie le client au vendeur pour la durée de 2 ans. Un remplacement payant hors garantie n'est pas un achat — c'est un service de réparation. Le vendeur original conserve donc sa responsabilité sur le produit d'origine (ou ses 2 ans).</p>
+        <p><strong>Pourquoi l'art. 16 ne s'applique pas ?</strong> L'art. 16 prolonge la garantie uniquement pour les réparations effectuées "dans le cadre de la garantie légale de conformité" (défaut de conformité, pas dommage accidentel).</p>
+        <p><strong>Pourquoi l'art. L217-11 ne s'applique pas ?</strong> Cet article renouvelle la garantie 2 ans uniquement si le <strong>vendeur impose</strong> le remplacement pendant la garantie légale. Un remplacement payant pour dommage accidentel n'est pas imposé par le vendeur — c'est une prestation commerciale.</p>
+        <p><strong>Et si le remplacement est sous AppleCare+ ?</strong> Même logique : AppleCare+ est un contrat commercial, pas la garantie légale. Le remplacement est payé via la franchise AppleCare+. Le vendeur d'origine reste responsable de la garantie légale, Apple garantit le remplacement 90 jours.</p>
+        <p><a href="https://www.apple.com/legal/sales-support/terms/repair/generalservice/servicetermsfr" target="_blank" rel="noopener">Conditions générales Apple</a> · <a href="https://www.legifrance.gouv.fr/codes/id/LEGIARTI000032225325/" target="_blank" rel="noopener">Art. L217-11 Code de la consommation</a></p>
+      </div>
+    `;
+  } else {
+    // Cas par défaut
+    garantApresBody = `
+      <table class="price-table">
+        <tr><th>Type de réparation</th><th>Garantie légale</th><th>Garantie Apple</th></tr>
+        <tr><td>Réparation sous garantie légale (défaut, achat Apple Store)</td><td><strong>+6 mois</strong> (L217-13, ventes avant 31/07/2026)<br><strong>+12 mois</strong> (dir. 2024/1799 art. 16, ventes à partir du 31/07/2026)<br>à compter de la réparation — vendeur responsable</td><td>90 jours</td></tr>
+        <tr><td>Réparation sous garantie constructeur (achat ailleurs, 1ère année)</td><td><strong>Inchangée</strong> — art. 16 ne s'applique pas</td><td>90 jours</td></tr>
+        <tr><td>Réparation hors garantie (payante)</td><td><strong>Aucune prolongation</strong></td><td>90 jours</td></tr>
+        <tr><td>Remplacement imposé sous garantie (achat Apple Store)</td><td><strong>Renouvelée 2 ans</strong> (art. L217-11)</td><td>90 jours</td></tr>
+        <tr><td>Remplacement payant (dommage accidentel)</td><td><strong>Inchangée</strong> — vendeur d'origine reste responsable<br>Apple ne devient pas vendeur</td><td>90 jours</td></tr>
+      </table>
+    `;
+  }
+
+  if (!skipGarantApres) cards.push({ title:"Durée de garantie après réparation", tag:"", tagLabel:"", body: garantApresBody });
+
+  // 6. DÉFINITIONS (toujours affichées)
+  cards.push({ title:"Définitions utiles", tag:"", tagLabel:"", body:`
+    <p><strong>Garantie légale (2 ans)</strong> = obligation légale gratuite, couvre les défauts de fabrication. <strong>AppleCare+ = contrat payant</strong> optionnel, couvre aussi les dommages accidentels avec franchise.</p>
+    <p><strong>Remplacement</strong> = Apple fournit un appareil neuf <strong>ou reconditionné</strong> (pièces d'origine Apple neuves et/ou précédemment utilisées, testées).</p>
+    <p><strong>Amazon :</strong> vérifier la mention « Vendu et expédié par ». Si Apple est le vendeur → Apple Store (garantie légale + constructeur). Si Amazon est le vendeur → Autre vendeur (Amazon responsable de la garantie légale, Apple responsable de la garantie constructeur uniquement).</p>
+    <p><strong>Achat à l'étranger (UE + EEE) :</strong> la garantie légale s'applique dans toute l'UE (27 pays) + EEE (Norvège, Islande, Liechtenstein). Durée variable : 2 ans (France, Allemagne, Italie), 3 ans (Espagne, Portugal, Suède), 5 ans (Norvège, Islande), 6 ans (Irlande, Finlande). Le vendeur étranger est responsable. Garantie constructeur Apple valable dans toute l'UE. Litige transfrontalier : <a href="https://www.europe-consommateurs.eu/" target="_blank" rel="noopener">Centre Européen des Consommateurs</a>.</p>
+    <p><strong>Date d'application du droit à la réparation (art. 5) :</strong> <strong>Service Public (F11094) : le droit à la réparation s'applique aux contrats conclus à compter du 31 juillet 2026</strong> — pour les contrats antérieurs : garantie commerciale ou vices cachés uniquement. (La directive elle-même ne limite que la prolongation de garantie de 12 mois — art. 16 — aux ventes ≥ 31/07/2026, art. 21.) La transposition française étant en cours, suivre Service Public pour l'application en France.</p>
+    <p><strong>Réparation ou remplacement (L217-10) :</strong> la mise en conformité doit intervenir dans les <strong>30 jours</strong> suivant la demande. Le client choisit entre réparation et remplacement ; le vendeur ne peut imposer l'autre option que si le coût est manifestement disproportionné. Passé le délai de 30 jours : réduction du prix ou résolution (remboursement sous 14 jours, pénalités de retard 10 % / 20 % / 50 % au-delà de 14 / 30 / 60 jours). La garantie est <strong>suspendue</strong> pendant l'immobilisation du bien pour réparation (L217-28). La garantie légale est <strong>transmissible</strong> au sous-acquéreur (elle porte sur le bien).</p>
+    <p><strong>Prolongation après réparation :</strong> la prolongation démarre à la <strong>date de réparation</strong> (pas la date d'achat). <strong>Extension de 12 mois, une seule fois</strong> (Service Public F11094, vérifié le 17/08/2026 ; directive 2024/1799 art. 16 → art. 10(2a) de la directive 2019/771 — l'extension était de 6 mois avant la réforme, art. L217-13). Applicable aux ventes conclues à partir du 31 juillet 2026 (art. 21 de la directive). Le remplacement imposé par le vendeur renouvelle la garantie <strong>2 ans à compter du remplacement</strong> (art. L217-11).</p>
+    <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+    <div class="expand-content">
+      <h4 style="font-size:13px;font-weight:600;margin:0 0 6px;">Garantie légale vs garantie constructeur</h4>
+      <table class="price-table">
+        <tr><th></th><th>Garantie légale</th><th>AppleCare+ / One</th></tr>
+        <tr><td>Obligation</td><td>Légale (UE + FR)</td><td>Contractuelle</td></tr>
+        <tr><td>Durée</td><td>2 ans (+1 si réparation)</td><td>Tant que l'abonnement est actif</td></tr>
+        <tr><td>Prix</td><td>Gratuit</td><td>1,49–20,99 €/mois</td></tr>
+        <tr><td>Couverture</td><td>Défauts uniquement</td><td>Défauts + accidentel (2 incidents/12 mois)</td></tr>
+        <tr><td>Responsable</td><td>Le vendeur</td><td>Apple</td></tr>
+        <tr><td>Franchise</td><td>Aucune</td><td>29–299 €</td></tr>
+      </table>
+      <h4 style="font-size:13px;font-weight:600;margin:12px 0 6px;">Remplacement : neuf ou reconditionné ?</h4>
+      <p>Apple : « pièces ou produits constitués de pièces d'origine Apple neuves et/ou précédemment utilisées, qui ont été testées et répondent aux exigences fonctionnelles d'Apple. »</p>
+      <p>En pratique, la majorité des remplacements hors Apple Store sont des appareils reconditionnés équivalents au modèle du client. Si le vendeur impose le remplacement pendant la garantie légale, celle-ci est renouvelée 2 ans.</p>
+      <h4 style="font-size:13px;font-weight:600;margin:12px 0 6px;">Pièce usagée pendant la garantie légale</h4>
+      <p><strong>Directive 2019/771 (art. 13-14) :</strong> la mise en conformité doit restaurer les qualités attendues, <strong>durabilité incluse</strong> (renforcé par la directive 2024/1799, applicable depuis le 31/07/2026). Une pièce usagée dont la dégradation est déjà apparente ne remet pas le bien en conformité — le défaut persiste et le vendeur reste tenu.</p>
+      <p><strong>Le vendeur ne peut pas imposer une pièce usagée :</strong> le texte n'autorise le reconditionné qu'« à la demande explicite du consommateur » (bien reconditionné pour un remplacement ; bien reconditionné prêté pendant la réparation, gratuit et temporaire). Sans cette demande explicite, le remplacement s'effectue avec un bien neuf ou équivalent au neuf.</p>
+      <p><strong>Batterie :</strong> Apple remplace toujours par une batterie neuve (jamais usagée) — sous garantie légale (batterie &lt; 80 % dans les 24 mois = défaut de conformité présumé, L217-7), sous AppleCare+ (&lt; 80 %), ou payant hors garantie.</p>
+      <p><strong>Hors garantie :</strong> l'article 5 de la directive 2024/1799 interdit au fabricant d'entraver l'utilisation de pièces de rechange secondes main, compatibles ou imprimées 3D par les réparateurs indépendants, dès lors qu'elles respectent les exigences de sécurité. La batterie d'occasion devient un choix valable — jamais une obligation.</p>
+      <h4 style="font-size:13px;font-weight:600;margin:12px 0 6px;">Entités Apple en France</h4>
+      <p><strong>Apple Retail France EURL</strong> (société française) exploite les Apple Store physiques en France — c'est le vendeur pour la garantie légale en magasin.</p>
+      <p><strong>Apple Distribution International Ltd.</strong> (société irlandaise, Cork) exploite l'Apple Store en ligne, l'app et le téléphone — c'est le vendeur en ligne et le responsable de la garantie constructeur pour toute l'Europe.</p>
+      <p><strong>Sur Amazon :</strong> si « Vendu par Apple », le vendeur est probablement Apple Distribution International (Irlande). La garantie légale française s'applique (règles de Rome I : droit du pays de résidence du consommateur).</p>
+      <p><a href="https://www.apple.com/fr/legal/sales-support/sales-policies/retail_fr.html" target="_blank" rel="noopener">Conditions de vente Apple Store</a> · <a href="https://www.apple.com/fr/legal/warranty/warranty-obligor/fr/" target="_blank" rel="noopener">Obligation de garantie par pays</a></p>
+      <h4 style="font-size:13px;font-weight:600;margin:12px 0 6px;">Achat transfrontalier (UE + EEE)</h4>
+      <p>La garantie légale de conformité s'applique dans toute l'<strong>UE (27 pays) + EEE (Norvège, Islande, Liechtenstein)</strong>. Le vendeur étranger est responsable de la garantie légale. La garantie constructeur Apple (1 an) est valable dans toute l'UE via Apple Distribution International.</p>
+      <p>En cas de litige avec un vendeur dans un autre pays : le <a href="https://www.europe-consommateurs.eu/" target="_blank" rel="noopener">Centre Européen des Consommateurs (CEC)</a> aide à résoudre le litige à l'amiable.</p>
+      <table class="price-table">
+        <tr><th>Pays</th><th>Durée garantie</th><th>Présomption (charge de la preuve)</th></tr>
+        <tr><td>France</td><td>2 ans</td><td>1 an</td></tr>
+        <tr><td>Allemagne</td><td>2 ans</td><td>1 an (depuis 2022)</td></tr>
+        <tr><td>Belgique</td><td>2 ans</td><td><strong>2 ans (toute la durée)</strong></td></tr>
+        <tr><td>Pays-Bas</td><td>2 ans + durée de vie raisonnable</td><td><strong>2 ans</strong></td></tr>
+        <tr><td>Espagne</td><td>3 ans</td><td>2 mois pour informer</td></tr>
+        <tr><td>Portugal</td><td>3 ans</td><td>2 mois pour informer</td></tr>
+        <tr><td>Italie</td><td>2 ans</td><td>2 mois pour informer</td></tr>
+        <tr><td>Suède</td><td><strong>3 ans</strong></td><td><strong>3 ans (toute la durée)</strong></td></tr>
+        <tr><td>Finlande</td><td><strong>Jusqu'à 6 ans</strong> (durée de vie)</td><td><strong>Toute la durée</strong></td></tr>
+        <tr><td>Irlande</td><td><strong>6 ans</strong></td><td>—</td></tr>
+        <tr><td>Norvège (EEE)</td><td><strong>5 ans</strong> (produits durables)</td><td>2 ans</td></tr>
+        <tr><td>Islande (EEE)</td><td><strong>5 ans</strong> (produits durables)</td><td>1 an</td></tr>
+      </table>
+      <p><strong>Après réparation :</strong> en France, la garantie est suspendue pendant la réparation + extension de 6 mois (avant directive 2024/1799) ou 1 an (après). En Belgique, Italie, Pays-Bas, Norvège : garantie suspendue pendant réparation. En Autriche, Croatie, Grèce, Islande : garantie renouvelée 2 ans après réparation.</p>
+      <p><strong>Quel droit s'applique ?</strong> Achat en magasin → droit du pays d'achat. Achat en ligne vers la France → droit français si le vendeur vise la clientèle française (site .fr, français, livraison France). Sinon → droit du pays du vendeur.</p>
+      <p><a href="https://europa.eu/youreurope/citizens/consumers/shopping/guarantees/index_fr.htm" target="_blank" rel="noopener">Your Europe — Garanties UE</a> · <a href="https://www.europe-consommateurs.eu/thematiques/garanties/apres-achat/conformite/" target="_blank" rel="noopener">CEC — Garantie de conformité</a> · <a href="https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32019L0771" target="_blank" rel="noopener">Directive 2019/771</a></p>
+      <p><a href="https://www.apple.com/legal/sales-support/terms/repair/generalservice/servicetermsfr" target="_blank" rel="noopener">Conditions générales Apple</a> · <a href="https://www.apple.com/legal/warranty/statutoryrights.html" target="_blank" rel="noopener">Droits consommateurs</a></p>
+    </div>
+  `});
+
+  // 6. MESURES FRANÇAISES (si pertinent)
+  if (verdict !== "not-eligible" || s.age === "5-10" || s.age === "over-10") {
+    cards.push({ title:"Mesures françaises", tag:"", tagLabel:"", body:`
+      <p><strong>Bonus réparation :</strong> 15–60€ de réduction chez un réparateur <a href="https://www.label-qualirepar.fr/" target="_blank" rel="noopener">QualiRépar</a>. <strong>Obsolescence programmée :</strong> délit pénal (2 ans prison, 300 000€ amende).</p>
+      <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+      <div class="expand-content">
+        <p><strong>Bonus réparation (loi AGEC 2020) :</strong> financé par le dispositif pollueur-payeur. Réduit le coût de 15€ à 60€ chez les réparateurs labellisés QualiRépar. 73 produits éligibles dont téléphones, TV, ordinateurs. Liste sur <a href="https://www.ecosystem.eco/fr/article/qualirepar-equipements-concernes" target="_blank" rel="noopener">écosystème.eco</a>.</p>
+        <p><strong>Indice de réparabilité (2021) :</strong> score 1–10 obligatoire pour smartphones, ordinateurs, TVs, etc. <strong>Indice de durabilité (2025) :</strong> plus complet, pour téléviseurs et lave-linge.</p>
+        <p><strong>Obsolescence programmée :</strong> toute technique (y compris logicielle) rendant impossible la réparation par un tiers est interdite. Peine : 2 ans de prison et 300 000€ d'amende (<a href="https://www.legifrance.gouv.fr/codes/id/LEGIARTI000032225325/" target="_blank" rel="noopener">art. L.441-2 Code de la consommation</a>).</p>
+        <p><strong>Plateforme ADEME :</strong> <a href="https://epargnonsnosressources.gouv.fr/" target="_blank" rel="noopener">epargnonsnosressources.gouv.fr</a> pour trouver un réparateur.</p>
+        <p><a href="https://www.europe-consommateurs.eu/thematiques/garanties/apres-achat/reparation/" target="_blank" rel="noopener">Europe Consommateurs</a> · <a href="https://www.ecologie.gouv.fr/indice-reparabilite" target="_blank" rel="noopener">Indice de réparabilité</a></p>
+      </div>
+    `});
+  }
+
+  // 7. ANNEXE II INFO (si produit Apple concerné)
+  if (p.annexII) {
+    cards.push({ title:`${p.name} — Annexe II`, tag:"green", tagLabel:"Produit concerné", body:`
+      <p>${p.name} figure dans l'Annexe II (règlement ${p.reg}). Pièces disponibles, prix raisonnable, pas de parts pairing.</p>
+      <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
+      <div class="expand-content">
+        <p>Le règlement (UE) ${p.reg} impose à Apple : disponibilité des pièces de rechange, accès aux informations de réparation, outils de diagnostic, prix raisonnable, interdiction des techniques entravant la réparation (parts pairing).</p>
+        <p>En avril 2025, Apple a autorisé l'utilisation de <strong>pièces d'occasion</strong> pour les réparations d'iPhone — un changement lié à la pression réglementaire européenne.</p>
+        <p>Self Service Repair couvre ${p.name === "iPhone" ? "65 produits (iPhone 12+)" : "iPad Air M2+, iPad Pro M4, iPad mini A17 Pro, iPad A16"} dans 34 pays. Location d'outils : 59,95€/semaine.</p>
+        <p><a href="https://selfservicerepair.eu/fr-FR" target="_blank" rel="noopener">Self Service Repair</a> · <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1670" target="_blank" rel="noopener">Règlement ${p.reg}</a></p>
+      </div>
+    `});
+  }
+
+  // 6 ter. CONDITIONS DE RETOUR PAR ENSEIGNE (dropdown dédié)
+  // Sources : CGV officielles des enseignes (vérifiées le 05/09/2026)
+  if (s.enseigne && s.enseigne !== "none") {
+    const RET_BASE = `<p><strong>Rappel légal transverse :</strong> quelle que soit l'enseigne, la <strong>garantie légale de conformité (2 ans, Code conso art. L217-3 et s.)</strong> s'applique toujours au vendeur — même produit soldé, déballé ou en promotion. Un défaut dans les 12 mois est présumé antérieur à la livraison (art. L217-10).</p>`;
+    let eTitle, eTag, eTagLabel, eBody;
+    if (s.enseigne === "apple") {
+      eTitle = "Apple — conditions de retour";
+      eTag = "green"; eTagLabel = "CGV Apple";
+      eBody = `
+        <p><strong>Apple Store physique (France) :</strong> retour/échange dans les <strong>14 jours calendaires</strong> suivant le retrait, sur présentation du reçu, produit dans son état d'origine avec pièces, accessoires et emballages. Remboursement selon le mode de paiement initial ; &gt; 1 019 € en espèces → virement bancaire.</p>
+        <p><strong>Apple Store en ligne :</strong> 14 jours à compter de la prise de possession (droit légal de rétractation). Formulaire type, ligne 0800 046 046 ou contactus.fr@euro.apple.com. Retour du produit + facture + emballage d'origine + accessoires ; remboursement dans les 14 jours après récupération ou preuve d'expédition.</p>
+        <p><strong>Non retournables (sauf défaut) :</strong> téléchargements de logiciels commencés avec renonciation exprès, cartes cadeaux Apple/iTunes, services entièrement exécutés, logiciels sous emballage scellé ouverts.</p>
+        <p><strong>Zeiss Optical Inserts :</strong> retours acceptés 14 jours après réception.</p>
+        <p>Les produits achetés auprès d'un <strong>revendeur</strong> doivent lui être retournés selon ses propres conditions.</p>
+        <p><a href="https://www.apple.com/fr/legal/sales-support/sales-policies/retail_fr.html" target="_blank" rel="noopener">CGV Apple Store France</a> · <a href="https://www.apple.com/fr/shop/help/returns_refund" target="_blank" rel="noopener">Retours &amp; remboursement</a></p>
+        ${RET_BASE}`;
+    } else if (s.enseigne === "amazon") {
+      eTitle = "Amazon (vendu et expédié par Amazon)";
+      eTag = "green"; eTagLabel = "30 jours";
+      eBody = `
+        <p><strong>Double protection :</strong> droit légal de rétractation <strong>14 jours</strong> (remboursement prix + frais de livraison, retour gratuit pour produits expédiés par Amazon) <strong>+ politique commerciale 30 jours</strong>.</p>
+        <p><strong>De 15 à 30 jours après réception :</strong> Amazon rembourse le <strong>prix du produit</strong>, mais <strong>ni les frais de port</strong> ni les frais de retour. Déduction possible pour <strong>dépréciation</strong> liée à la manipulation (produit non neuf incomplet ou marqué).</p>
+        <p><strong>Remboursement :</strong> sous 14 jours après la demande ; peut être différé jusqu'à réception du produit ou preuve d'expédition.</p>
+        <p><strong>Exclusions (30 jours) :</strong> produits personnalisés (gravure), CD/vinyl/DVD/jeux descellés (sauf défaut), logiciels descellés, cartes cadeaux activées.</p>
+        <p><a href="https://www.amazon.fr/gp/help/customer/display.html?nodeId=GKM69DUUYKQWKWX7" target="_blank" rel="noopener">Politique de retour Amazon 30 jours</a></p>
+        ${RET_BASE}`;
+    } else if (s.enseigne === "amazon-mp") {
+      eTitle = "Amazon Marketplace (vendeur tiers)";
+      eTag = "amber"; eTagLabel = "Obligations vendeur";
+      eBody = `
+        <p><strong>Les vendeurs Marketplace sont tenus d'offrir au minimum une politique de retour de 30 jours</strong> (exigence Amazon).</p>
+        <p><strong>Dans les 14 jours :</strong> droit légal de rétractation — remboursement prix + frais de livraison. Frais de retour : à la charge du client, <strong>sauf</strong> mode Fashion, retours Prime &lt; 22,6 kg depuis la France, ou politique plus favorable du vendeur.</p>
+        <p><strong>De 15 à 30 jours :</strong> remboursement du prix du produit (pas les ports). Le vendeur peut déduire les frais d'étiquette prépayée du remboursement.</p>
+        <p><strong>Problème produit</strong> (défectueux, non conforme, abîmé) : garantie légale 2 ans — frais de retour <strong>à la charge du vendeur</strong>.</p>
+        <p><strong>Recours :</strong> garantie A-to-z d'Amazon si le vendeur ne répond pas.</p>
+        <p><a href="https://www.amazon.fr/gp/help/customer/display.html?nodeId=GV38326YW5JX9V9X" target="_blank" rel="noopener">Retours Marketplace</a></p>
+        ${RET_BASE}`;
+    } else if (s.enseigne === "fnac-darty") {
+      eTitle = "Fnac / Darty — 15 jours pour changer d'avis";
+      eTag = "green"; eTagLabel = "15 jours";
+      eBody = `
+        <p><strong>Darty (art. 4.1 CGV) :</strong> <strong>15 jours</strong> suivant l'achat en magasin ou la réception (darty.com) pour changer d'avis. Produit dans son état d'origine, emballage + accessoires. Retour <strong>gratuit en magasin</strong>, à vos frais par voie postale.</p>
+        <p><strong>Darty en magasin :</strong> emballage non ouvert → remboursement ; ouvert mais non utilisé → <strong>échange</strong> ; produit utilisé → non repris. Produits techniques : vérification possible en atelier avant remboursement.</p>
+        <p><strong>Non repris par Darty si déballés :</strong> produits hygiéniques (rasoirs, tondeuses, épilateurs, brosses à dents), papiers photo, jeux vidéo/logiciels/contenus téléchargeables déballés.</p>
+        <p><strong>Fnac :</strong> CGV Fnac Direct — rétractation légale 14 jours ; Marketplace Fnac-Darty : délai légal 14 jours, libre au vendeur de prolonger ; renvoi sous 14 jours après réception de l'adresse de retour.</p>
+        <p><strong>Bonus Darty :</strong> remboursement de la différence si trouvé moins cher ailleurs dans les <strong>10 jours</strong> (Carte Cadeau).</p>
+        <p><a href="https://www.darty.com/res3/services/contrat-de-confiance/pdf/conditions-generales-de-vente.pdf" target="_blank" rel="noopener">CGV Darty</a> · <a href="https://www.fnac.com/Help/cgv-fnac" target="_blank" rel="noopener">CGV Fnac.com</a></p>
+        ${RET_BASE}`;
+    } else if (s.enseigne === "boulanger") {
+      eTitle = "Boulanger — 15 jours pour changer d'avis";
+      eTag = "green"; eTagLabel = "15 jours";
+      eBody = `
+        <p><strong>Politique « Retour sous 15 jours » :</strong> Boulanger <strong>rembourse ou échange</strong> le produit dans les <strong>15 jours</strong> suivant la réception (achat en ligne) — engagement commercial affiché sur tout le site.</p>
+        <p><strong>Conditions :</strong> produit dans son état et emballage d'origine, complets (accessoires, notice). Retour gratuit en magasin ; étiquette de retour en ligne selon le mode d'achat.</p>
+        <p><strong>Certaines catégories</strong> bénéficient d'un délai prolongé jusqu'à 30 jours (consultation du produit concerné) ; produits déballés non reprendables si hygiène ou descellage (identique aux règles sectorielles).</p>
+        <p><strong>Rétractation légale</strong> (achat à distance) : 14 jours, remboursement complet selon la loi.</p>
+        <p><a href="https://www.boulanger.com/evenement/retourner-produit" target="_blank" rel="noopener">Retour sous 15 jours — Boulanger</a></p>
+        ${RET_BASE}`;
+    } else if (s.enseigne === "cdiscount") {
+      eTitle = "Cdiscount — retour 14 jours (+ allongements)";
+      eTag = "amber"; eTagLabel = "14 + bonus";
+      eBody = `
+        <p><strong>Droit légal :</strong> rétractation <strong>14 jours</strong> après livraison (retour à la charge du client ; si étiquette prépayée utilisée, frais déduits du remboursement).</p>
+        <p><strong>Période des fêtes :</strong> tout produit commandé et livré entre le 1ᵉʳ novembre et le 31 décembre peut être retourné <strong>jusqu'au 8 janvier</strong> (expédié par Cdiscount) ou jusqu'à <strong>30 jours</strong> après livraison (Marketplace).</p>
+        <p><strong>Marketplace Cdiscount :</strong> les vendeurs tiers doivent offrir <strong>au moins 30 jours</strong> pour la rétractation pendant la période des fêtes (1ᵉʳ nov → 31 déc) — engagement spécifique du guide acheteur/vendeur.</p>
+        <p><strong>Procédure :</strong> Espace client → Mes commandes → demander le retour → télécharger l'étiquette.</p>
+        <p><a href="https://clients.cdiscount.com/frequentlyaskedquestions.html" target="_blank" rel="noopener">Aide au retour Cdiscount</a></p>
+        ${RET_BASE}`;
+    } else if (s.enseigne === "operateur") {
+      eTitle = "Opérateurs télécom (Orange, SFR, Free, Bouygues)";
+      eTag = "amber"; eTagLabel = "14 jours";
+      eBody = `
+        <p><strong>Rétractation légale 14 jours</strong> — point de départ : <strong>signature du contrat</strong> pour l'abonnement, <strong>réception du mobile/box</strong> pour l'équipement.</p>
+        <p><strong>Orange :</strong> exercer via le service client + formulaire de rétractation obligatoire pour retour matériel ; remboursement sous 14 jours après restitution ou preuve d'expédition ; facturation au prorata de l'usage du forfait.</p>
+        <p><strong>SFR :</strong> 14 jours depuis signature/réception ; si le service a déjà été utilisé, part de forfait au prorata ; refuser le colis à la livraison si non encore reçu.</p>
+        <p><strong>Free :</strong> recommandé avec AR ; remboursement des frais sous 14 jours ; mobile remboursé sous 14 jours après retour du téléphone.</p>
+        <p><strong>Bouygues :</strong> service Suivi de Commande (09 81 66 26 66) ; renvoi colis complet avec cadeaux reçus ; frais de retour à la charge du client ; remboursement ~1 semaine.</p>
+        <p><strong>⚠️ En boutique physique : PAS de rétractation légale</strong> — au mieux annulation à la convenance du responsable (souvent en avoir).</p>
+        ${RET_BASE}`;
+    } else {
+      eTitle = "Autre enseigne / revendeur";
+      eTag = "amber"; eTagLabel = "Règles générales";
+      eBody = `
+        <p><strong>En magasin physique :</strong> <strong>pas de droit de rétractation légal</strong> — le retour dépend de la politique commerciale de l'enseigne (souvent échange ou avoir).</p>
+        <p><strong>À distance (web, téléphone) :</strong> <strong>14 jours minimum obligatoires</strong> (remboursement intégral, retour à la charge du client, prolongation si non-information).</p>
+        <p><strong>Produit défectueux :</strong> la <strong>garantie légale de conformité</strong> (2 ans) s'applique chez TOUS les vendeurs, quelle que soit l'enseigne — c'est le vendeur, pas Apple, qui doit réparer/remplacer/rembourser.</p>
+        <p><strong>Astuce Genius Bar :</strong> orienter le client vers son vendeur d'origine avec sa facture ; Apple n'intervient sous garantie légale que s'il est le vendeur.</p>
+        ${RET_BASE}`;
+    }
+    cards.push({ title: eTitle, tag: eTag, tagLabel: eTagLabel, body: eBody });
+  }
+
+  if (country === "ue") {
+    summary = `<em>Note : achat dans un autre pays de l'UE — la garantie légale de conformité est également de 2 ans (min. directive 2019/771), mais les textes cités ci-dessus sont les textes français (L217). Les principes restent identiques ; les durées peuvent varier selon le pays (ex. prolongation après réparation).</em> ` + summary;
+  }
+  return { verdict, title, summary, cards };
+}
+
+function getResultRetour(s) {
+  const cards = [];
+  let verdict, title, summary;
+  if (s.retract === "remote-intact") {
+    verdict = "eligible";
+    title = "Retour accepté — droit de rétractation (14 jours)";
+    summary = `Achat à distance : le client peut renvoyer le produit <strong>sans motif</strong> dans les <strong>14 jours</strong> suivant la livraison — remboursement intégral (produit + livraison standard).`;
+  } else if (s.retract === "remote-open") {
+    verdict = "partial";
+    title = "Retour possible — à évaluer selon l'état";
+    summary = `L'ouverture de l'emballage n'exclut pas la rétractation tant que le produit reste revendable (hygiène/santé). Vérifier complétude et état d'origine.`;
+  } else if (s.retract === "store-return") {
+    verdict = "partial";
+    title = "Retour sur site — politique commerciale de l'enseigne";
+    summary = `En <strong>magasin physique</strong>, il n'existe <strong>aucun droit de rétractation légal</strong>. Le retour sur site dépend de la politique commerciale de l'enseigne — Apple Retail accepte le retour <strong>14 jours</strong> sur présentation du reçu, en état d'origine complet.`;
+  } else if (s.retract === "remote-store-click") {
+    verdict = "eligible";
+    title = "Achat en ligne, retour en magasin — droit légal maintenu";
+    summary = `Le produit a été vendu <strong>à distance</strong> : le <strong>droit de rétractation de 14 jours s'applique pleinement</strong>, même si le client choisit de rendre le produit <strong>en magasin</strong> (click &amp; collect, retrait en boutique). Remboursement intégral légal requis.`;
+  } else if (s.retract === "store-online") {
+    verdict = "partial";
+    title = "Achat en magasin, retour postal — courtoisie seulement";
+    summary = `Achat <strong>en magasin physique</strong> = pas de rétractation légale. Un retour par voie postale n'est possible que si l'enseigne l'accepte <strong>commercialement</strong> (Apple : retour dans le pays d'achat ; en pratique, privilégier le retour sur site).`;
+  } else if (s.retract === "customized") {
+    verdict = "not-eligible";
+    title = "Produit exclu du droit de rétractation";
+    summary = `Biens personnalisés ou logiciels descellés : rétractation exclue (art. L221-28). La garantie légale de conformité reste applicable si défaut.`;
+  } else {
+    verdict = "partial";
+    title = "Droit de retour — informations";
+    summary = `Droit légal : <strong>14 jours</strong> pour tout achat <strong>à distance</strong> (remboursement intégral, retour à la charge du client). En magasin : politique commerciale de l'enseigne. Choisissez une option retour et/ou une enseigne pour le détail.`;
+    cards.push({ title: "Rétractation 14 jours — l'essentiel", tag: "green", tagLabel: "Droit légal", body: `
+      <p><strong>Où ça s'applique :</strong> achats en ligne, par téléphone, correspondance ou démarchage — <strong>pas</strong> en magasin physique.</p>
+      <p><strong>Délai :</strong> 14 jours à compter du <strong>lendemain de la livraison</strong> ; prolongé au premier jour ouvrable si fin week-end/férié ; <strong>+12 mois</strong> si le vendeur n'a pas informé le client du droit.</p>
+      <p><strong>Remboursement :</strong> sous 14 jours après notification (produit + livraison standard) ; peut différer jusqu'à récupération du bien. Frais de retour à la charge du client.</p>
+      <p><strong>Exclusions (art. L221-28) :</strong> produits personnalisés, biens périssables, descellés non revendables (hygiène), logiciels/enregistrements descellés.</p>
+      <p><a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F10485" target="_blank" rel="noopener">Service-public.fr — Rétractation</a></p>`});
+  }
+
+  // 6 bis. RETOUR / RÉTRACTATION — 14 JOURS (dropdown dédié)
+  // Loi : directive 2011/83/UE art. 9-13 → Code conso FR art. L221-18 à L221-28 (achat à distance)
+  // Politique Apple : retour de courtoisie 14 jours en Apple Store (gracieuseté, pas une obligation légale)
+  if (s.retract && s.retract !== "none") {
+    const RETRACT_LAW = `
+      <p><strong>Délai :</strong> 14 jours minimum à compter du <strong>lendemain de la livraison</strong> (ou de la prise de possession). Si le délai expire un samedi, un dimanche ou un jour férié, il est prolongé au premier jour ouvrable. Le professionnel peut offrir plus, jamais moins.</p>
+      <p><strong>Si le client n'a pas été informé</strong> de son droit de rétractation : délai prolongé de <strong>12 mois</strong> (14 jours supplémentaires si l'information arrive entre-temps).</p>
+      <p><strong>Remboursement :</strong> toutes les sommes (produit + livraison standard) dans les <strong>14 jours</strong> suivant la notification ; le vendeur peut différer jusqu'à récupération du bien ou preuve d'expédition. Remboursement sur le mode de paiement d'origine.</p>
+      <p><strong>Frais de retour :</strong> à la charge du client (sauf si le vendeur les prend en charge ou ne les a pas signalés avant l'achat).</p>
+      <p><strong>Exclusions légales (art. L221-28 Code conso) :</strong> biens confectionnés/personnalisés (gravure, config sur mesure), biens périssables, biens descellés après livraison non renvoyables pour raisons d'hygiène, logiciels/enregistrements descellés.</p>
+      <p><a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F10485" target="_blank" rel="noopener">Service-public.fr — Rétractation</a></p>`;
+    let rTitle, rTag, rTagLabel, rBody;
+    if (s.retract === "remote-intact") {
+      rTitle = "Rétractation acceptée — droit légal (14 jours)";
+      rTag = "green"; rTagLabel = "Droit légal";
+      rBody = `
+        <p><strong>Achat à distance = droit de rétractation obligatoire (directive 2011/83/UE, art. L221-18 Code conso).</strong> Le client peut renvoyer le produit <strong>sans motif</strong> dans les 14 jours suivant la livraison — même s'il a ouvert l'appareil pour l'examiner, tant que l'emballage n'est pas descellé de manière le rendant non revendable pour raisons d'hygiène.</p>
+        <p><strong>Action :</strong> accepter le retour et rembourser intégralement (produit + frais de livraison standard). Le remboursement intervient dans les 14 jours après notification (ou après récupération du bien).</p>
+        ${RETRACT_LAW}`;
+    } else if (s.retract === "remote-open") {
+      rTitle = "Emballage ouvert — à évaluer au cas par cas";
+      rTag = "amber"; rTagLabel = "À évaluer";
+      rBody = `
+        <p>Le droit de rétractation s'applique <strong>même si le client a ouvert l'emballage</strong>, tant qu'il a simplement examiné le produit. La seule limite : si l'ouverture le rend <strong>non revendable</strong> pour raisons d'hygiène ou de santé.</p>
+        <p><strong>Concrètement :</strong> un appareil déballé mais complet (accessoires, câbles, emballage) est en principe <strong>repris et remboursé</strong> — chaque enseigne applique sa propre appréciation (politique de retour ou délai commercial). Un produit avec accessoires descellés à usage hygiénique (écouteurs intra-auriculaires, protections auditives) peut être <strong>refusé au retour</strong> si l'hygiène est compromise.</p>
+        <p><strong>Astuce :</strong> vérifier que toutes les pièces sont présentes ; si un élément manque, un remboursement réduit peut être appliqué (responsabilité de l'utilisateur, art. L221-23).</p>
+        ${RETRACT_LAW}`;
+    } else if (s.retract === "store-return") {
+      rTitle = "Retour sur site en magasin — politique commerciale";
+      rTag = "amber"; rTagLabel = "Politique commerciale";
+      rBody = `
+        <p><strong>Attention : en magasin physique, il n'y a PAS de droit de rétractation légal.</strong> Le droit de 14 jours ne s'applique qu'aux achats <strong>à distance</strong> (en ligne, téléphone, démarchage).</p>
+        <p><strong>La politique de l'enseigne s'applique</strong> (sélectionnez l'enseigne ci-dessous pour les conditions détaillées) : Apple Retail accepte volontairement 14 jours (reçu + état d'origine), Fnac/Darty/Boulanger offrent 15 jours, d'autres uniquement un échange ou un avoir.</p>
+        <p><strong>Conditions communes :</strong> état d'origine, complet, avec facture/reçu. Les produits achetés chez un revendeur doivent être retournés <strong>chez ce revendeur</strong>.</p>`;
+    } else if (s.retract === "remote-store-click") {
+      rTitle = "Commandé en ligne, retourné en magasin — droit légal";
+      rTag = "green"; rTagLabel = "Droit légal 14 j";
+      rBody = `
+        <p>Le produit a été vendu <strong>à distance</strong> (commande en ligne, retrait en magasin, click &amp; collect) : le <strong>droit de rétractation de 14 jours s'applique intégralement</strong>, peu importe le mode de retour choisi par le client.</p>
+        <p><strong>Retourner en magasin :</strong> l'enseigne peut accepter le retour sur site — le client conserve tous ses droits légaux (remboursement intégral : produit + frais de livraison standard, sous 14 jours).</p>
+        <p><strong>Chez Apple :</strong> un produit commandé sur apple.com peut être retourné <strong>en Apple Store</strong> ou par voie postale (formulaire en ligne, 0800 046 046). Le remboursement suit le mode de paiement d'origine.</p>
+        <p><strong>Piège à éviter :</strong> si le vendeur refuse le retour en magasin en invoquant l'absence de rétractation « en boutique », il se trompe — c'est le <strong>mode de vente</strong> (à distance) qui compte, pas le lieu du retour.</p>
+        ${RETRACT_LAW}`;
+    } else if (s.retract === "store-online") {
+      rTitle = "Achat en magasin, retour par voie postale — courtoisie";
+      rTag = "amber"; rTagLabel = "Hors rétractation";
+      rBody = `
+        <p>L'achat a été fait <strong>en magasin physique</strong> : <strong>pas de droit de rétractation légal</strong>, quel que soit le canal de retour utilisé ensuite.</p>
+        <p><strong>Retour postal :</strong> uniquement si l'enseigne l'accepte <strong>commercialement</strong> (Apple exige par exemple le retour dans le pays d'achat — en pratique, un achat fait en Apple Store se retourne <strong>sur place</strong>).</p>
+        <p><strong>Si l'enseigne refuse :</strong> le client ne peut pas exiger un retour postal légal. Seules options : négociation commerciale (échange, avoir) ou, si le produit est <strong>défectueux</strong>, la garantie légale de conformité (2 ans) chez le vendeur.</p>
+        <p><strong>Astuce Genius Bar :</strong> pour un client qui veut renvoyer un produit acheté en magasin, l'orienter vers le magasin d'origine avec sa facture — ou vérifier s'il a en fait commandé en ligne (dans ce cas, rétractation applicable).</p>
+        ${RETRACT_LAW}`;
+    } else if (s.retract === "customized") {
+      rTitle = "Pas de rétractation — produit exclu de la loi";
+      rTag = "red"; rTagLabel = "Exclusion légale";
+      rBody = `
+        <p>Les biens <strong>confectionnés selon les spécifications du client ou nettement personnalisés</strong> (gravure, configuration spécifique commandée), ainsi que les <strong>logiciels/enregistrements descellés</strong>, sont <strong>exclus du droit de rétractation</strong> (art. L221-28 Code conso).</p>
+        <p><strong>Exception :</strong> si le produit est <strong>défectueux ou non conforme</strong>, la <strong>garantie légale de conformité</strong> s'applique normalement (réparation/remplacement, puis remboursement si impossible).</p>
+        ${RETRACT_LAW}`;
+    }
+    cards.push({ title: rTitle, tag: rTag, tagLabel: rTagLabel, body: rBody });
+  }
+
+  // 6 ter. CONDITIONS DE RETOUR PAR ENSEIGNE (dropdown dédié)
+  // Sources : CGV officielles des enseignes (vérifiées le 05/09/2026)
+  if (s.enseigne && s.enseigne !== "none") {
+    const RET_BASE = `<p><strong>Rappel légal transverse :</strong> quelle que soit l'enseigne, la <strong>garantie légale de conformité (2 ans, Code conso art. L217-3 et s.)</strong> s'applique toujours au vendeur — même produit soldé, déballé ou en promotion. Un défaut dans les 12 mois est présumé antérieur à la livraison (art. L217-10).</p>`;
+    let eTitle, eTag, eTagLabel, eBody;
+    if (s.enseigne === "apple") {
+      eTitle = "Apple — conditions de retour";
+      eTag = "green"; eTagLabel = "CGV Apple";
+      eBody = `
+        <p><strong>Apple Store physique (France) :</strong> retour/échange dans les <strong>14 jours calendaires</strong> suivant le retrait, sur présentation du reçu, produit dans son état d'origine avec pièces, accessoires et emballages. Remboursement selon le mode de paiement initial ; &gt; 1 019 € en espèces → virement bancaire.</p>
+        <p><strong>Apple Store en ligne :</strong> 14 jours à compter de la prise de possession (droit légal de rétractation). Formulaire type, ligne 0800 046 046 ou contactus.fr@euro.apple.com. Retour du produit + facture + emballage d'origine + accessoires ; remboursement dans les 14 jours après récupération ou preuve d'expédition.</p>
+        <p><strong>Non retournables (sauf défaut) :</strong> téléchargements de logiciels commencés avec renonciation exprès, cartes cadeaux Apple/iTunes, services entièrement exécutés, logiciels sous emballage scellé ouverts.</p>
+        <p><strong>Zeiss Optical Inserts :</strong> retours acceptés 14 jours après réception.</p>
+        <p>Les produits achetés auprès d'un <strong>revendeur</strong> doivent lui être retournés selon ses propres conditions.</p>
+        <p><a href="https://www.apple.com/fr/legal/sales-support/sales-policies/retail_fr.html" target="_blank" rel="noopener">CGV Apple Store France</a> · <a href="https://www.apple.com/fr/shop/help/returns_refund" target="_blank" rel="noopener">Retours &amp; remboursement</a></p>
+        ${RET_BASE}`;
+    } else if (s.enseigne === "amazon") {
+      eTitle = "Amazon (vendu et expédié par Amazon)";
+      eTag = "green"; eTagLabel = "30 jours";
+      eBody = `
+        <p><strong>Double protection :</strong> droit légal de rétractation <strong>14 jours</strong> (remboursement prix + frais de livraison, retour gratuit pour produits expédiés par Amazon) <strong>+ politique commerciale 30 jours</strong>.</p>
+        <p><strong>De 15 à 30 jours après réception :</strong> Amazon rembourse le <strong>prix du produit</strong>, mais <strong>ni les frais de port</strong> ni les frais de retour. Déduction possible pour <strong>dépréciation</strong> liée à la manipulation (produit non neuf incomplet ou marqué).</p>
+        <p><strong>Remboursement :</strong> sous 14 jours après la demande ; peut être différé jusqu'à réception du produit ou preuve d'expédition.</p>
+        <p><strong>Exclusions (30 jours) :</strong> produits personnalisés (gravure), CD/vinyl/DVD/jeux descellés (sauf défaut), logiciels descellés, cartes cadeaux activées.</p>
+        <p><a href="https://www.amazon.fr/gp/help/customer/display.html?nodeId=GKM69DUUYKQWKWX7" target="_blank" rel="noopener">Politique de retour Amazon 30 jours</a></p>
+        ${RET_BASE}`;
+    } else if (s.enseigne === "amazon-mp") {
+      eTitle = "Amazon Marketplace (vendeur tiers)";
+      eTag = "amber"; eTagLabel = "Obligations vendeur";
+      eBody = `
+        <p><strong>Les vendeurs Marketplace sont tenus d'offrir au minimum une politique de retour de 30 jours</strong> (exigence Amazon).</p>
+        <p><strong>Dans les 14 jours :</strong> droit légal de rétractation — remboursement prix + frais de livraison. Frais de retour : à la charge du client, <strong>sauf</strong> mode Fashion, retours Prime &lt; 22,6 kg depuis la France, ou politique plus favorable du vendeur.</p>
+        <p><strong>De 15 à 30 jours :</strong> remboursement du prix du produit (pas les ports). Le vendeur peut déduire les frais d'étiquette prépayée du remboursement.</p>
+        <p><strong>Problème produit</strong> (défectueux, non conforme, abîmé) : garantie légale 2 ans — frais de retour <strong>à la charge du vendeur</strong>.</p>
+        <p><strong>Recours :</strong> garantie A-to-z d'Amazon si le vendeur ne répond pas.</p>
+        <p><a href="https://www.amazon.fr/gp/help/customer/display.html?nodeId=GV38326YW5JX9V9X" target="_blank" rel="noopener">Retours Marketplace</a></p>
+        ${RET_BASE}`;
+    } else if (s.enseigne === "fnac-darty") {
+      eTitle = "Fnac / Darty — 15 jours pour changer d'avis";
+      eTag = "green"; eTagLabel = "15 jours";
+      eBody = `
+        <p><strong>Darty (art. 4.1 CGV) :</strong> <strong>15 jours</strong> suivant l'achat en magasin ou la réception (darty.com) pour changer d'avis. Produit dans son état d'origine, emballage + accessoires. Retour <strong>gratuit en magasin</strong>, à vos frais par voie postale.</p>
+        <p><strong>Darty en magasin :</strong> emballage non ouvert → remboursement ; ouvert mais non utilisé → <strong>échange</strong> ; produit utilisé → non repris. Produits techniques : vérification possible en atelier avant remboursement.</p>
+        <p><strong>Non repris par Darty si déballés :</strong> produits hygiéniques (rasoirs, tondeuses, épilateurs, brosses à dents), papiers photo, jeux vidéo/logiciels/contenus téléchargeables déballés.</p>
+        <p><strong>Fnac :</strong> CGV Fnac Direct — rétractation légale 14 jours ; Marketplace Fnac-Darty : délai légal 14 jours, libre au vendeur de prolonger ; renvoi sous 14 jours après réception de l'adresse de retour.</p>
+        <p><strong>Bonus Darty :</strong> remboursement de la différence si trouvé moins cher ailleurs dans les <strong>10 jours</strong> (Carte Cadeau).</p>
+        <p><a href="https://www.darty.com/res3/services/contrat-de-confiance/pdf/conditions-generales-de-vente.pdf" target="_blank" rel="noopener">CGV Darty</a> · <a href="https://www.fnac.com/Help/cgv-fnac" target="_blank" rel="noopener">CGV Fnac.com</a></p>
+        ${RET_BASE}`;
+    } else if (s.enseigne === "boulanger") {
+      eTitle = "Boulanger — 15 jours pour changer d'avis";
+      eTag = "green"; eTagLabel = "15 jours";
+      eBody = `
+        <p><strong>Politique « Retour sous 15 jours » :</strong> Boulanger <strong>rembourse ou échange</strong> le produit dans les <strong>15 jours</strong> suivant la réception (achat en ligne) — engagement commercial affiché sur tout le site.</p>
+        <p><strong>Conditions :</strong> produit dans son état et emballage d'origine, complets (accessoires, notice). Retour gratuit en magasin ; étiquette de retour en ligne selon le mode d'achat.</p>
+        <p><strong>Certaines catégories</strong> bénéficient d'un délai prolongé jusqu'à 30 jours (consultation du produit concerné) ; produits déballés non reprendables si hygiène ou descellage (identique aux règles sectorielles).</p>
+        <p><strong>Rétractation légale</strong> (achat à distance) : 14 jours, remboursement complet selon la loi.</p>
+        <p><a href="https://www.boulanger.com/evenement/retourner-produit" target="_blank" rel="noopener">Retour sous 15 jours — Boulanger</a></p>
+        ${RET_BASE}`;
+    } else if (s.enseigne === "cdiscount") {
+      eTitle = "Cdiscount — retour 14 jours (+ allongements)";
+      eTag = "amber"; eTagLabel = "14 + bonus";
+      eBody = `
+        <p><strong>Droit légal :</strong> rétractation <strong>14 jours</strong> après livraison (retour à la charge du client ; si étiquette prépayée utilisée, frais déduits du remboursement).</p>
+        <p><strong>Période des fêtes :</strong> tout produit commandé et livré entre le 1ᵉʳ novembre et le 31 décembre peut être retourné <strong>jusqu'au 8 janvier</strong> (expédié par Cdiscount) ou jusqu'à <strong>30 jours</strong> après livraison (Marketplace).</p>
+        <p><strong>Marketplace Cdiscount :</strong> les vendeurs tiers doivent offrir <strong>au moins 30 jours</strong> pour la rétractation pendant la période des fêtes (1ᵉʳ nov → 31 déc) — engagement spécifique du guide acheteur/vendeur.</p>
+        <p><strong>Procédure :</strong> Espace client → Mes commandes → demander le retour → télécharger l'étiquette.</p>
+        <p><a href="https://clients.cdiscount.com/frequentlyaskedquestions.html" target="_blank" rel="noopener">Aide au retour Cdiscount</a></p>
+        ${RET_BASE}`;
+    } else if (s.enseigne === "operateur") {
+      eTitle = "Opérateurs télécom (Orange, SFR, Free, Bouygues)";
+      eTag = "amber"; eTagLabel = "14 jours";
+      eBody = `
+        <p><strong>Rétractation légale 14 jours</strong> — point de départ : <strong>signature du contrat</strong> pour l'abonnement, <strong>réception du mobile/box</strong> pour l'équipement.</p>
+        <p><strong>Orange :</strong> exercer via le service client + formulaire de rétractation obligatoire pour retour matériel ; remboursement sous 14 jours après restitution ou preuve d'expédition ; facturation au prorata de l'usage du forfait.</p>
+        <p><strong>SFR :</strong> 14 jours depuis signature/réception ; si le service a déjà été utilisé, part de forfait au prorata ; refuser le colis à la livraison si non encore reçu.</p>
+        <p><strong>Free :</strong> recommandé avec AR ; remboursement des frais sous 14 jours ; mobile remboursé sous 14 jours après retour du téléphone.</p>
+        <p><strong>Bouygues :</strong> service Suivi de Commande (09 81 66 26 66) ; renvoi colis complet avec cadeaux reçus ; frais de retour à la charge du client ; remboursement ~1 semaine.</p>
+        <p><strong>⚠️ En boutique physique : PAS de rétractation légale</strong> — au mieux annulation à la convenance du responsable (souvent en avoir).</p>
+        ${RET_BASE}`;
+    } else {
+      eTitle = "Autre enseigne / revendeur";
+      eTag = "amber"; eTagLabel = "Règles générales";
+      eBody = `
+        <p><strong>En magasin physique :</strong> <strong>pas de droit de rétractation légal</strong> — le retour dépend de la politique commerciale de l'enseigne (souvent échange ou avoir).</p>
+        <p><strong>À distance (web, téléphone) :</strong> <strong>14 jours minimum obligatoires</strong> (remboursement intégral, retour à la charge du client, prolongation si non-information).</p>
+        <p><strong>Produit défectueux :</strong> la <strong>garantie légale de conformité</strong> (2 ans) s'applique chez TOUS les vendeurs, quelle que soit l'enseigne — c'est le vendeur, pas Apple, qui doit réparer/remplacer/rembourser.</p>
+        <p><strong>Astuce Genius Bar :</strong> orienter le client vers son vendeur d'origine avec sa facture ; Apple n'intervient sous garantie légale que s'il est le vendeur.</p>
+        ${RET_BASE}`;
+    }
+    cards.push({ title: eTitle, tag: eTag, tagLabel: eTagLabel, body: eBody });
+  }
+
+  return { verdict, title, summary, cards };
+}
+
+// ========== UI ==========
+const state = { mode:"sens", country:"france", product:"", purchase:"", age:"", condition:"", "prior-repair":"", retract:"none", enseigne:"none" };
+// Questions répondues via l'interface : leur valeur reste affichée quand le
+// questionnaire est reconstruit (changement de type de demande, cascade).
+const answeredIds = new Set();
+
+function toggleExpand(link) {
+  const content = link.nextElementSibling;
+  link.classList.toggle('open');
+  content.classList.toggle('open');
+}
+
+function applyScenario(btn, s) {
+  // Highlight active scenario
+  document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  // Apply state
+  Object.assign(state, s);
+  if (!s.mode) state.mode = "sens";
+  buildQuestionnaire();
+  // Update all dropdowns to reflect the scenario
+  QUESTIONS.forEach(q => {
+    const sel = document.getElementById(q.id + '-select');
+    const val = document.getElementById(q.id + '-value');
+    if (sel && val) {
+      sel.value = s[q.id];
+      const opt = q.options.find(o => o.value === s[q.id]);
+      if (opt) val.textContent = opt.label;
+    }
+  });
+  renderResult();
+}
+
+function buildQuestionnaire() {
+  const container = document.getElementById('questionnaire');
+  container.innerHTML = "";
+  // Sélecteur de mode (garantie vs retour)
+  const modeBox = document.createElement('div');
+  modeBox.className = 'select-box mode-box';
+  modeBox.innerHTML = `
+      <label for="mode-select">Type de demande</label>
+      <div class="value" id="mode-value">—</div>
+      <select id="mode-select" aria-label="Type de demande">
+        <option value="sens">Sens d&#8217;ouverture</option>
+        <option value="reparables">Que répare-t-on ? — iPhone 17 série &amp; Air</option>
+        <option value="swap-repair">Repair ou Swap ? — règles iPhone 12 → 17</option>
+        <option value="garantie">Garantie légale &amp; réparation</option>
+        <option value="retour">Retour 14 jours &amp; rétractation</option>
+        <option value="bonus">Bonus réparation</option>
+        <option value="business">Service Business</option>
+      </select>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    `;
+  container.appendChild(modeBox);
+  const modeSel = modeBox.querySelector('select');
+  const modeVal = modeBox.querySelector('.value');
+  modeSel.value = state.mode;
+  const modeLabels = { garantie: 'Garantie légale & réparation', retour: 'Retour 14 jours & rétractation', bonus: 'Bonus réparation', reparables: 'Que répare-t-on ? — iPhone 17 série & Air', 'swap-repair': 'Repair ou Swap ? — règles iPhone 12 → 17', 'sens': 'Sens d\u2019ouverture — par où accéder à la pièce', 'business': 'Service Business' };
+  modeVal.textContent = modeLabels[state.mode] || 'Garantie légale & réparation';
+  modeSel.addEventListener('change', e => {
+    state.mode = e.target.value;
+    buildQuestionnaire();
+    renderResult();
+  });
+  QUESTIONS.forEach(q => {
+    if (!q.modes || !q.modes.includes(state.mode)) return;
+
+    // Cascade gauche→droite: une question dépendante ne s'affiche que si
+    // sa question parente est répondue, avec les options filtrées:
+    let opts = q.options;
+    if (q.depends) {
+      const parentVal = state[q.depends];
+      if (!parentVal) {
+        // Parent réinitialisé → l'enfant aussi (reset en chaîne, sinon
+        // des réponses orphelines polluent le verdict):
+        delete state[q.id];
+        return;
+      }
+      if (q.optionsByGen) opts = q.optionsByGen[parentVal] || [];
+      else if (q.optionsByModel) opts = q.optionsByModel[parentVal] || [];
+      else if (q.optionsByPart) {
+        // swap-part: clé = GÉNÉRATION (le modèle ne détermine que le
+        // prix). swap-status: clé = PIÈCE choisie (parent direct):
+        const partKey = (q.id === "swap-part") ? state["swap-generation"] : parentVal;
+        opts = q.optionsByPart[partKey] || [];
+      }
+      else if (q.optionsByCat) opts = q.optionsByCat[parentVal] || [];
+      // Injecter le prix swap du modèle choisi dans les labels statut:
+      if (q.id === "swap-status" && state["swap-model"]) {
+        const qm = QUESTIONS.find(qq => qq.id === "swap-model");
+        const mOpt = (qm.optionsByModel[state["swap-generation"]] || []).find(o => o.value === state["swap-model"]);
+        if (mOpt && mOpt.swapPrice) {
+          opts = opts.map(o => ({ ...o, label: o.label.replace('{swap}', mOpt.swapPrice + ' €') }));
+        }
+      }
+      // Reset si la valeur stockée n'existe plus dans les options filtrées:
+      if (state[q.id] && !opts.some(o => o.value === state[q.id])) {
+        delete state[q.id];
+      }
+    }
+    const box = document.createElement('div');
+    box.className = 'select-box';
+    box.innerHTML = `
+      <label for="${q.id}-select">${q.label}</label>
+      <div class="value" id="${q.id}-value">—</div>
+      <select id="${q.id}-select" aria-label="${q.label}">
+        <option value="" disabled selected>Sélectionnez…</option>
+        ${opts.map(o => `<option value="${o.value}">${o.label}</option>`).join('')}
+      </select>
+      <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+    `;
+    container.appendChild(box);
+    const sel = box.querySelector('select');
+    const val = box.querySelector('.value');
+    // Afficher la valeur réellement retenue par la logique : la valeur par
+    // défaut déclarée (Pays d'achat = France, cf. defaultValue et getResult)
+    // ou une réponse déjà donnée — jamais « — » devant une valeur cachée.
+    const cur = state[q.id];
+    if (cur && (q.defaultValue !== undefined || answeredIds.has(q.id))) {
+      const curOpt = opts.find(o => o.value === cur);
+      if (curOpt) { sel.value = cur; val.textContent = curOpt.label; }
+    }
+    sel.addEventListener('change', e => {
+      answeredIds.add(q.id);
+      state[q.id] = e.target.value;
+      val.textContent = opts.find(o => o.value === e.target.value).label;
+      buildQuestionnaire();
+      // Le rebuild recrée les selects: repositionner les valeurs déjà
+      // choisies (le .value affiché sinon repart à "—"):
+      QUESTIONS.forEach(qq => {
+        if (!qq.modes || !qq.modes.includes(state.mode)) return;
+        const s2 = document.getElementById(qq.id + '-select');
+        const v2 = document.getElementById(qq.id + '-value');
+        if (s2 && v2 && state[qq.id]) {
+          s2.value = state[qq.id];
+          // Source d'options = la MÊME logique que le build (sinon label
+          // faux ou {swap} non remplacé):
+          let pool = qq.options;
+          if (qq.depends) {
+            const pv = state[qq.depends];
+            if (qq.optionsByGen) pool = (qq.optionsByGen[pv] || []);
+            else if (qq.optionsByModel) pool = (qq.optionsByModel[pv] || []);
+            else if (qq.optionsByPart) pool = (qq.optionsByPart[qq.id === "swap-part" ? state["swap-generation"] : state[qq.depends]] || []);
+            else if (qq.optionsByCat) pool = (qq.optionsByCat[pv] || []);
+          }
+          if (qq.id === "swap-status" && state["swap-model"]) {
+            const qm = QUESTIONS.find(x => x.id === "swap-model");
+            const mOpt = (qm.optionsByModel[state["swap-generation"]] || []).find(o => o.value === state["swap-model"]);
+            if (mOpt && mOpt.swapPrice) {
+              pool = pool.map(o => ({ ...o, label: o.label.replace('{swap}', mOpt.swapPrice + ' €') }));
+            }
+          }
+          const found = (pool || []).find(o => o.value === state[qq.id]);
+          if (found) v2.textContent = found.label;
+        }
+      });
+      renderResult();
+    });
+  });
+}
+
+
+// Sens d'ouverture: route d'accès par pièce, extraite des guides screw
+// Mayday (manuel Apple par composant) — 'screen' = par l'écran,
+// 'backglass' = par le dos en verre.
+// ========== SERVICE BUSINESS ==========
+const BIZ_ITEMS = [{"color":"#0071E3","bg":"linear-gradient(135deg, rgba(0,113,227,.22) 0%, rgba(90,180,255,.12) 100%)","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"2.5\" y=\"7\" width=\"19\" height=\"11\" rx=\"2\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"12\" cy=\"12.5\" r=\"2.4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2.5 10.5h19\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","title":"Acheter ou louer","short":"CB, virement, portail en ligne — ou bail 1 à 3 ans.","html":"<ul><li><strong>Louer 1 à 3 ans</strong> : gardez votre trésorerie, investissez-la ailleurs.</li><li><strong>Carte bancaire, virement</strong> ou <strong>portail de commande en ligne</strong> dédié à votre entreprise.</li><li>Store personnalisé avec tarifs fidélité selon votre taille.</li></ul><p><a href=\"https://www.afsleasequote.fr/quote.html\" target=\"_blank\" rel=\"noopener\">Simuler un leasing</a></p>"},{"color":"#30D158","bg":"linear-gradient(135deg, rgba(48,209,88,.2) 0%, rgba(185,240,205,.1) 100%)","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"2.5\" y=\"5\" width=\"13\" height=\"9.5\" rx=\"1.6\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M1.5 17.5h9\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"17.5\" y=\"8.5\" width=\"5\" height=\"9\" rx=\"1.6\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","title":"Des appareils prêts à l'emploi","short":"Configurés avant même d'arriver entre les mains de vos équipes.","html":"<ul><li>Vos appareils se configurent <strong>dès l'allumage</strong> — apps et réglages déjà en place, livrés directement à vos équipes.</li><li>Tout se pilote <strong>à distance</strong> : support, sécurité, apps.</li><li>Un appareil personnel pour le travail ? Ses données privées restent privées.</li></ul>"},{"color":"#FF3B30","bg":"linear-gradient(135deg, rgba(255,59,48,.18) 0%, rgba(255,140,120,.1) 100%)","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 3.5l7 2.8v5.2c0 4.5-2.9 7.6-7 9-4.1-1.4-7-4.5-7-9V6.3l7-2.8z\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><path d=\"M9 12l2.2 2.2L15.5 10\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","title":"Vos données, protégées","short":"Chiffrement dès la conception, séparation pro / perso.","html":"<ul><li>Chiffrement <strong>dès la conception</strong> : Touch ID, Face ID, mises à jour automatiques, iCloud chiffré de bout en bout.</li><li><strong>Un compte professionnel</strong> séparé du compte personnel de chacun.</li><li>Appareil perdu ou volé ? Verrouillez-le ou effacez-le <strong>à distance</strong>.</li></ul>"},{"color":"#AF52DE","bg":"linear-gradient(135deg, rgba(175,82,222,.2) 0%, rgba(220,160,255,.1) 100%)","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"3\" y=\"3.5\" width=\"18\" height=\"12\" rx=\"1.8\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M6.5 12.5l3.2-3.4 2.6 2.2 4-4.4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 15.5v2M8.5 20.5l3.5-3 3.5 3\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","title":"On vous accompagne","short":"Un rendez-vous pour comprendre votre activité, avant tout achat.","html":"<ul><li><strong>Un rendez-vous Business</strong> : on écoute vos besoins, vos outils, vos projets — avant toute recommandation.</li><li>Des <strong>ateliers gratuits</strong> en Apple Store pour prendre en main vos appareils.</li><li>Des experts techniques pour bâtir votre solution.</li></ul><p><a href=\"https://www.apple.com/fr/today/groups\" target=\"_blank\" rel=\"noopener\">Ateliers Apple</a></p>"},{"color":"#FF9500","bg":"linear-gradient(135deg, rgba(255,149,0,.2) 0%, rgba(255,200,100,.1) 100%)","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M4 17.5l5-5 3.5 3.5 7-7\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M15 9h4.5v4.5\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","title":"Gratuit, pour toute entreprise","short":"Créez votre compte en quelques minutes — appareils achetés n'importe où.","html":"<ul><li><strong>C'est gratuit</strong> : gestion des appareils incluse, 5 Go iCloud offerts.</li><li><strong>Auto-entrepreneur ou grande entreprise</strong> : ça s'ajuste à vous.</li><li>Appareils achetés <strong>chez un revendeur</strong> ? Regroupez-les au même endroit.</li><li><strong>Soyez visibles sur Plans</strong> : horaires, commande, réservation — directement depuis Apple Maps.</li></ul>"},{"color":"#64D2FF","bg":"linear-gradient(135deg, rgba(100,210,255,.2) 0%, rgba(160,230,255,.1) 100%)","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M6.8 3.2h2.9L11.2 7 9 8.6c1.1 2.6 3.8 5.3 6.4 6.4l1.6-2.2 3.8 1.5v2.9a2.3 2.3 0 0 1-2.5 2.3C11 18.9 5.1 13 4.5 5.7a2.3 2.3 0 0 1 2.3-2.5z\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","title":"Nous contacter","short":"Un interlocuteur unique — et l'assistance 24h/24 en option.","html":"<ul><li><strong>Un seul contact</strong>, local, pour tout votre suivi — ici et dans le monde.</li><li>En option : <strong>assistance 24h/24, 7j/7</strong> et réparations par des spécialistes pour tout votre parc.</li></ul><p>📞 <a href=\"tel:+334****1520\">04 37 23 15 20</a> — ✉️ <a href=\"mailto:confluencebusiness@apple.com\">confluencebusiness@apple.com</a></p>"},{"color":"#0A84FF","bg":"linear-gradient(135deg, rgba(10,132,255,.22) 0%, rgba(120,190,255,.12) 100%)","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 15.5V3.5\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 3.5 8 7.5\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M12 3.5l4 4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M7 10.7H5.9C4.9 10.7 4.2 11.4 4.2 12.4v6c0 1 .7 1.7 1.7 1.7h12.2c1 0 1.7-.7 1.7-1.7v-6c0-1-.7-1.7-1.7-1.7H17\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>","title":"Apple Business","short":"Découvrez tout le service sur le site officiel.","html":"<p>Comptes, appareils, visibilité client, assistance : tout se gère au même endroit.</p><p><a href=\"https://business.apple.com/fr-fr/\" target=\"_blank\" rel=\"noopener\">Ouvrir business.apple.com</a></p>"}];
+
+
+
+
+const SENS_DATA = {"iPhone_14": {"table": {"Battery": "backglass", "Camera": "backglass", "TrueDepth_Camera": "backglass", "Taptic_Engine": "backglass", "Bottom_Speaker": "backglass", "Top_Speaker": "backglass"}, "guide": "/iPhone/guides/iphone_14_screw.html"}, "iPhone_14_Plus": {"table": {"Battery": "backglass", "Camera": "backglass", "TrueDepth_Camera": "backglass", "Taptic_Engine": "backglass", "Bottom_Speaker": "backglass", "Top_Speaker": "backglass"}, "guide": "/iPhone/guides/iphone_14_plus_screw.html"}, "iPhone_14_Pro": {"table": {"Battery": "screen", "Camera": "screen", "TrueDepth_Camera": "screen", "Taptic_Engine": "screen", "Bottom_Speaker": "screen", "Top_Speaker": "screen"}, "guide": "/iPhone/guides/iphone_14_pro_screw.html"}, "iPhone_14_Pro_Max": {"table": {"Battery": "screen", "Camera": "screen", "TrueDepth_Camera": "screen", "Taptic_Engine": "screen", "Bottom_Speaker": "screen", "Top_Speaker": "screen"}, "guide": "/iPhone/guides/iphone_14_pro_max_screw.html"}, "iPhone_15": {"table": {"Battery": "backglass", "Camera": "screen", "TrueDepth_Camera": "backglass", "Taptic_Engine": "backglass", "Bottom_Speaker": "backglass", "Top_Speaker": "backglass"}, "guide": "/iPhone/guides/iphone_15_screw.html"}, "iPhone_15_Plus": {"table": {"Battery": "backglass", "Camera": "screen", "TrueDepth_Camera": "backglass", "Taptic_Engine": "backglass", "Bottom_Speaker": "backglass", "Top_Speaker": "backglass"}, "guide": "/iPhone/guides/iphone_15_plus_screw.html"}, "iPhone_15_Pro": {"table": {"Battery": "screen", "Camera": "screen", "TrueDepth_Camera": "screen", "Taptic_Engine": "screen", "Bottom_Speaker": "screen", "Top_Speaker": "screen"}, "guide": "/iPhone/guides/iphone_15_pro_screw.html"}, "iPhone_15_Pro_Max": {"table": {"Battery": "screen", "Camera": "screen", "TrueDepth_Camera": "screen", "Taptic_Engine": "screen", "Bottom_Speaker": "screen", "Top_Speaker": "screen"}, "guide": "/iPhone/guides/iphone_15_pro_max_screw.html"}, "iPhone_16": {"table": {"Battery": "backglass", "Camera": "backglass", "TrueDepth_Camera": "backglass", "Taptic_Engine": "backglass", "Bottom_Speaker": "backglass", "Top_Speaker": "backglass"}, "guide": "/iPhone/guides/iphone_16_screw.html"}, "iPhone_16_Plus": {"table": {"Battery": "backglass", "Camera": "backglass", "TrueDepth_Camera": "backglass", "Taptic_Engine": "backglass", "Bottom_Speaker": "backglass", "Top_Speaker": "backglass"}, "guide": "/iPhone/guides/iphone_16_plus_screw.html"}, "iPhone_16_Pro": {"table": {"Battery": "backglass", "Camera": "backglass", "TrueDepth_Camera": "backglass", "Taptic_Engine": "backglass", "Bottom_Speaker": "backglass", "Top_Speaker": "backglass"}, "guide": "/iPhone/guides/iphone_16_pro_screw.html"}, "iPhone_16_Pro_Max": {"table": {"Battery": "backglass", "Camera": "backglass", "TrueDepth_Camera": "backglass", "Taptic_Engine": "backglass", "Bottom_Speaker": "backglass", "Top_Speaker": "backglass"}, "guide": "/iPhone/guides/iphone_16_pro_max_screw.html"}, "iPhone_16e": {"table": {"Battery": "backglass", "Camera": "backglass", "TrueDepth_Camera": "backglass", "Taptic_Engine": "backglass", "Bottom_Speaker": "backglass", "Top_Speaker": "backglass"}, "guide": "/iPhone/guides/iphone_16e_screw.html"}, "iPhone_17": {"table": {"Battery": "backglass", "Camera": "backglass", "TrueDepth_Camera": "backglass", "Taptic_Engine": "backglass", "Bottom_Speaker": "backglass", "Top_Speaker": "backglass"}, "guide": "/iPhone/guides/iphone_17_screw.html"}, "iPhone_17_Pro": {"table": {"Battery": "screen", "Camera": "screen", "TrueDepth_Camera": "screen", "Taptic_Engine": "screen", "Bottom_Speaker": "screen", "Top_Speaker": "screen"}, "guide": "/iPhone/guides/iphone_17_pro_screw.html"}, "iPhone_17_Pro_Max": {"table": {"Battery": "screen", "Camera": "screen", "TrueDepth_Camera": "screen", "Taptic_Engine": "screen", "Bottom_Speaker": "screen", "Top_Speaker": "screen"}, "guide": "/iPhone/guides/iphone_17_pro_max_screw.html"}, "iPhone_17e": {"table": {"Battery": "backglass", "Camera": "backglass", "TrueDepth_Camera": "backglass", "Taptic_Engine": "backglass", "Bottom_Speaker": "backglass", "Top_Speaker": "backglass"}, "guide": "/iPhone/guides/iphone_17e_screw.html"}, "iPhone_Air": {"table": {"Battery": "backglass", "Camera": "backglass", "TrueDepth_Camera": "backglass", "Taptic_Engine": "backglass", "Bottom_Speaker": "backglass", "Top_Speaker": "backglass"}, "guide": "/iPhone/guides/iphone_air_screw.html"}, "iPhone_18_Pro": {"table": {"Battery": "backglass", "Camera": "backglass", "TrueDepth_Camera": "backglass", "Taptic_Engine": "backglass", "Bottom_Speaker": "backglass", "Top_Speaker": "backglass"}, "guide": "/iPhone/guides/iphone_18_pro_screw.html"}, "iPhone_18_Pro_Max": {"table": {"Battery": "backglass", "Camera": "backglass", "TrueDepth_Camera": "backglass", "Taptic_Engine": "backglass", "Bottom_Speaker": "backglass", "Top_Speaker": "backglass"}, "guide": "/iPhone/guides/iphone_18_pro_max_screw.html"}};
+
+function getResultSens(s) {
+  const mod = s["sens-model"], comp = s["sens-piece"];
+  const entry = SENS_DATA[mod];
+  if (!entry) return { verdict: "partial", title: "Sens d'ouverture", summary: "Modèle non couvert.", cards: [] };
+  const sense = (entry.table || {})[comp];
+  if (!sense) return { verdict: "partial", title: "Sens d'ouverture", summary: "Pièce non couverte pour ce modèle.", cards: [] };
+  const byScreen = sense === "screen";
+  const label = byScreen ? "Ouverture par l'écran" : "Ouverture par le dos en verre (Back Glass)";
+  const icon = byScreen ? "📱" : "🔧";
+  const qm = QUESTIONS.find(qq => qq.id === "sens-piece");
+  const pOpt = qm.options.find(o => o.value === comp);
+  const mM = QUESTIONS.find(qq => qq.id === "sens-model");
+  const mOpt = mM.options.find(o => o.value === mod);
+  let linkTxt = "";
+  if (entry.guide) {
+    linkTxt = ` <a href="${entry.guide}" target="_blank" rel="noopener">Guide de démontage complet.</a>`;
+  }
+  return { verdict: "eligible", title: `${icon} ${label}`, summary: `${mOpt ? mOpt.label : mod} — ${pOpt ? pOpt.label : comp} : l\u2019accès se fait par ${byScreen ? "l\u2019<strong>écran</strong> (dos en verre non modulaire sur ce modèle)" : "le <strong>dos en verre</strong> (modulaire sur ce modèle)"}.${linkTxt}`, cards: []};
+}
+
+function getResultBonus(s) {
+  // Validation d'éligibilité au Bonus Réparation en Apple Store (labellisé QualiRépar 07/2025)
+  // Règles : ecosystem (fonds Réparation) — PARTICULIERS uniquement, hors garantie, panne éligible
+  const bs = s["bonus-status"];
+  const bp = s["bonus-product"], bw = s["bonus-warranty"];
+  let br = s["bonus-repair"];
+  let bc = s["bonus-cause"];
+
+  // ===== BLOCAGE 0 : professionnel =====
+  if (bs === "professionnel") {
+    return { verdict: "not-eligible", title: "Client professionnel — bonus non applicable",
+      summary: `Le <strong>Bonus Réparation est réservé aux particuliers</strong> : le critère officiel du fonds est l'appareil « <strong>détenu par un ménage</strong> » — les équipements d'une entreprise (SARL, EURL, micro-entreprise, société…) ou d'une organisation sont exclus. Exemples officiels de refus : sèche-linge d'un <strong>salon de coiffure</strong>, cafetière d'un <strong>club sportif</strong>. Sources : PDF ecosystem doc/257, ADEME, ecologie.gouv.fr.`,
+      cards: [
+        { title: "Que faire pour un appareil professionnel", tag: "blue", tagLabel: "Alternatives", body: `
+          <p><strong>Réparation payante classique</strong> en Apple Store ou chez un prestataire agréé — facturée à l'entreprise, souvent récupérable en charges (TVA déductible sur le devis).</p>
+          <p><strong>Vérifier les garanties :</strong> garantie légale de conformité (2 ans, également due aux professionnels non-éclairés pour certains biens), garantie constructeur, ou extension d'entreprise.</p>
+          <p><strong>Assurance / flotte :</strong> si l'entreprise couvre ses équipements (multirisque pro, flotte AppleCare for Business), orienter vers la déclaration de sinistre.</p>
+          <p><strong>À noter :</strong> un artisan ou commerçant <em>réparateur</em> peut se faire labelliser QualiRépar pour proposer le bonus <em>à ses clients particuliers</em> — mais jamais pour son propre équipement.</p>
+          <p><a href="https://entreprendre.service-public.gouv.fr/vosdroits/F37980" target="_blank" rel="noopener">Service-public Entreprendre — fonds réparation</a></p>` } ] };
+  }
+
+  const amounts = { "iphone": ["iPhone", "25 €"], "ipad": ["iPad", "25 €"], "mac-portable": ["Mac portable", "50 €"], "mac-fixe": ["Mac fixe / tout-en-un", "50 €"], "moniteur": ["Moniteur", "30 €"] };
+  const thresholds = { "mac-portable": 150, "mac-fixe": 150, "moniteur": 100 };
+  const pLabel = amounts[bp] ? amounts[bp][0] : "l'appareil";
+  const pAmount = amounts[bp] ? amounts[bp][1] : "";
+  const cards = [];
+
+  // ===== BLOCAGE 1 : garantie =====
+  if (bw === "garantie-legale") {
+    return { verdict: "not-eligible", title: "Sous garantie légale de conformité — bonus non applicable",
+      summary: `L'appareil est couvert par la <strong>garantie légale de conformité</strong> (2 ans, art. L217-3 et s.) : la réparation doit être <strong>prise en charge par le vendeur</strong>, gratuitement pour le client. Le Bonus Réparation n'intervient que pour les appareils <strong>hors garantie</strong>.`,
+      cards: [
+        { title: "Que faire en Genius Bar", tag: "blue", tagLabel: "Procédure", body: `
+          <p><strong>Orienter le client vers le vendeur</strong> (Apple si acheté sur apple.com/Apple Store, sinon l'enseigne d'achat) avec sa facture. La présomption de défaut est renforcée les 12 premiers mois (art. L217-10, 24 mois pour les biens neufs à compter du 1er janvier 2026).</p>
+          <p>Si le vendeur refuse ou que le client veut accélérer : la réparation payante hors garantie reste possible, mais <strong>sans bonus</strong> tant que la garantie légale court.</p>` } ] };
+  }
+  if (bw === "garantie-constructeur") {
+    return { verdict: "not-eligible", title: "Sous garantie constructeur / AppleCare+ — prise en charge gratuite",
+      summary: `L'appareil est couvert par la <strong>garantie constructeur ou AppleCare+</strong> : la panne (si couverte) est réparée <strong>gratuitement</strong> par Apple. Le Bonus Réparation ne s'applique qu'aux réparations <strong>payantes hors garantie</strong>.`,
+      cards: [
+        { title: "Que faire en Genius Bar", tag: "blue", tagLabel: "Procédure", body: `
+          <p>Vérifier la couverture (numéro de série → coverage.apple.com ou reçu). Si la panne est couverte : réparation <strong>0 €</strong> pour le client — inutile de parler bonus.</p>
+          <p>Si la panne n'est <strong>pas couverte</strong> (casse hors AppleCare+ Loss/Theft, dégâts non couverts) : la réparation devient payante → <strong>le bonus peut alors s'appliquer</strong> si la panne est éligible. Refaire le questionnaire en « hors garantie » pour l'intervention concernée.</p>` } ] };
+  }
+
+  // ===== HORS GARANTIE : vérifier la panne =====
+  // Verre arrière endommagé : ÉLIGIBLE direct (25 €) — le module lentille photo / MagSafe
+  // qu'il contient est fonctionnel, Apple prend la réparation en charge
+  if (br === "esthetique" || br === "logicielle" || br === "consommable") {
+    const reasons = {
+      "esthetique": "une réparation <strong>esthétique</strong> ne nuit pas au fonctionnement de l'appareil",
+      "logicielle": "une opération de <strong>maintenance logicielle</strong> (système, réinstallation, défaut logiciel)",
+      "consommable": "le remplacement d'un <strong>consommable ou accessoire</strong> (cartouche, chargeur, câble, batterie amovible)"
+    };
+    return { verdict: "not-eligible", title: "Intervention non éligible au Bonus Réparation",
+      summary: `Le Fonds Réparation exclut ${reasons[br]} : la grille ecosystem cible les réparations qui <strong>prolongent la vie de l'appareil</strong> face à une panne ou une casse fonctionnelle.`,
+      cards: [
+        { title: "Alternatives pour le client", tag: "blue", tagLabel: "À proposer", body: `
+          <p>Vérifier si l'intervention relève d'une <strong>garantie restante</strong> (légale 2 ans chez le vendeur), d'une <strong>assurance</strong> habitation ou d'une extension constructeur.</p>
+          <p>À défaut : la réparation reste possible aux frais du client, chez Apple ou un réparateur indépendant — simplement <strong>sans réduction bonus</strong>.</p>` } ] };
+  }
+
+  // Connectique = "entrée connectique" = facteur externe (PDF ecosystem doc/257)
+  if (br === "connectique" && bc !== "assurance") bc = "externe";
+
+  if (bc === "assurance") {
+    return { verdict: "not-eligible", title: "Dommage couvert par une assurance — bonus exclu",
+      summary: `Les appareils couverts par une <strong>assurance</strong> (habitation, multidémie, extension) sont exclus du Bonus Réparation : le dommage doit d'abord être déclaré à l'assureur, qui prend en charge selon le contrat.`,
+      cards: [
+        { title: "Procédure", tag: "blue", tagLabel: "Procédure", body: `
+          <p>Conseiller au client de <strong>déclarer le sinistre</strong> à son assureur avant toute réparation payante (franchise souvent plus basse que le coût de réparation).</p>
+          <p>Si l'assurance <strong>refuse</strong> la prise en charge (exclusion, franchise élevée) : la réparation redevient « normale » → le bonus peut s'appliquer si la panne est éligible.</p>` } ] };
+  }
+
+  // ===== PANNE ÉLIGIBLE : calculer le montant =====
+  // Seuils officiels (Mac ≥ 150 €, moniteur ≥ 100 €) : systématiquement atteints en Apple Store → non posés
+  const isEligiblePanne = ["ecran", "batterie", "casse", "panne", "verre-arriere"].includes(br);
+  const passed = isEligiblePanne && bc !== "externe" && bc !== "usage";
+  const verdict = passed ? "eligible" : "not-eligible";
+  const title = passed ? `Bonus réparation applicable — ${pAmount} pour ${pLabel}` : "Contexte de panne incompatible avec le bonus";
+  const summary = passed
+    ? `<strong>${pLabel} hors garantie</strong> + intervention éligible + contexte normal : le bonus de <strong>${pAmount}</strong> est <strong>déduit automatiquement de la facture</strong> en Apple Store (labellisé QualiRépar).`
+    : `Un dommage causé par un <strong>facteur externe</strong> (défaut électrique, installation, <strong>oxydation/immersion</strong>, connectique, mauvais entretien) ou un <strong>usage non conforme</strong> du client n'ouvre pas droit au bonus.`;
+
+  cards.push({ title: `Récapitulatif — ${pLabel} (${pAmount})`, tag: verdict === "eligible" ? "green" : verdict === "partial" ? "amber" : "red", tagLabel: verdict === "eligible" ? "Bonus OK" : verdict === "partial" ? "Seuil" : "Refusé", body: `
+    <p><strong>Client :</strong> particulier ✓ (le bonus est réservé aux particuliers — les équipements d'entreprise sont exclus).</p>
+    <p><strong>Produit :</strong> ${pLabel} — bonus de référence ${pAmount}.</p>
+    <p><strong>Statut :</strong> hors garantie (légale et constructeur) ✓</p>
+    <p><strong>Intervention :</strong> ${ { "ecran": "remplacement d'écran (éligible depuis 2024 pour les téléphones, désormais TV et écrans)", "batterie": "batterie inamovible (éligible)", "casse": "casse empêchant le fonctionnement (éligible)", "panne": "panne fonctionnelle (éligible)", "verre-arriere": "verre arrière endommagé — module lentille photo / MagSafe touché, composant fonctionnel : Apple le prend en charge" }[br] || "" }</p>
+    <p><strong>Contexte :</strong> ${ bc === "normale" ? "panne normale d'usage ✓" : "facteur externe ou usage non conforme → excluant" }.</p>
+    <p><strong>Résultat :</strong> ${ passed ? `bonus de <strong>${pAmount}</strong> déduit immédiatement de la facture Apple Store.` : "bonus non applicable." }</p>
+    ${ thresholds[bp] ? `<p><em>Seuil officiel de déclenchement : ${thresholds[bp]} € (${pLabel}) — systématiquement dépassé en Apple Store.</em></p>` : "" }` });
+
+  cards.push({ title: "Grille officielle d'éligibilité (exemples ecosystem)", tag: null, tagLabel: "PDF doc/257", body: `
+    <p><strong>✅ Acceptées (exemples officiels) :</strong> écran cassé de téléphone/ordinateur, dalle TV cassée, <strong>batterie soudée ou collée</strong> à l'appareil (téléphone, ordinateur — le cas iPhone/Mac), poignée de hublot, joint de lave-linge fuyard, <strong>ventilateur d'un ordinateur portable</strong> ou d'une console, clayette de réfrigérateur, enrouleur d'aspirateur.</p>
+    <p><strong>❌ Refusées (exemples officiels) :</strong> dommage esthétique ou n'empêchant pas le fonctionnement (revêtement griffé, impact sur porte — le <strong>verre arrière endommagé</strong> reste éligible chez Apple : il intègre le module lentille photo / MagSafe, composant fonctionnel), batterie <strong>amovible</strong> (VAE, outillage), chargeur/câble amovible, cartouche, ampoule/LED (y compris barre de LED de TV), objectif photo, vente de pièce seule sans acte de réparation, mises à jour et logiciels, <strong>port USB HS (entrée connectique)</strong>, <strong>oxydation / immersion</strong>, pièce coincée / circuit encrassé (mauvais entretien), défaut de montage, appareil acheté à l'étranger ou marque non distribuée en France, rappel de parc constructeur.</p>
+    <p><strong>Conditions produit :</strong> plaque signalétique ou IMEI lisible (plaque effacée / marquée « HS » → refus), appareil détenu par un <strong>ménage</strong>, non couvert par une assurance, conforme à la réglementation.</p>
+    <p><a href="https://www.ecosystem.eco/document/257" target="_blank" rel="noopener">PDF officiel — appareil et panne éligibles (exemples)</a> · <a href="https://www.ecosystem.eco/document/56" target="_blank" rel="noopener">Grille des montants (PDF)</a></p>` });
+
+  cards.push({ title: "Application en Apple Store", tag: "green", tagLabel: "QualiRépar", body: `
+    <p>Les Apple Store de France sont <strong>labellisés QualiRépar depuis juillet 2025</strong> : le bonus est appliqué <strong>automatiquement</strong> à la facture, sans démarche du client, pour les réparations éligibles <strong>hors garantie</strong>.</p>
+    <p><strong>Garantie de la réparation :</strong> 3 mois minimum chez un réparateur QualiRépar (90 jours chez Apple sur les réparations payantes).</p>
+    <p><a href="https://www.ecosystem.eco/comprendre/bonus-reparation" target="_blank" rel="noopener">Grille officielle ecosystem</a> · <a href="https://www.apple.com/fr/legal/sales-support/sales-policies/retail_fr.html" target="_blank" rel="noopener">CGV Apple Store France</a></p>` });
+
+  return { verdict, title, summary, cards };
+}
+
+function renderResult() {
+  const panel = document.getElementById('result-panel');
+  const panel2 = panel;
+  if (state.mode === "reparables") {
+    if (!state["reparables-cat"]) {
+      panel.innerHTML = `<div class="result-placeholder">Choisissez le <strong>sous-ensemble</strong> pour afficher les symptômes correspondants.</div>`;
+      return;
+    }
+    if (!state["reparables-symptom"]) {
+      panel.innerHTML = `<div class="result-placeholder">Choisissez le <strong>symptôme constaté</strong> pour afficher le sous-ensemble à remplacer.</div>`;
+      return;
+    }
+    showResult(panel2, getResultReparables(state));
+    return;
+  }
+  if (state.mode === "swap-repair") {
+    const ans = [state["swap-generation"], state["swap-part"], state["swap-status"]].filter(Boolean).length;
+    if (ans < 3) {
+      panel.innerHTML = `<div class="result-placeholder">Question Repair ou Swap — ${3 - ans} question${3 - ans > 1 ? 's' : ''} restante${3 - ans > 1 ? 's' : ''}.</div>`;
+      return;
+    }
+    showResult(panel2, getResultSwap(state));
+    return;
+  }
+
+  if (state.mode === "business") {
+    // Bandeau « Prochain événement » (mettre à jour BIZ_EVENT.date à chaque event) :
+    const BIZ_EVENT = { date: "27 octobre 2026", label: "Événement Business — Apple Store Lyon" };
+    panel.innerHTML = `
+      <div class="biz-event">
+        <span class="biz-event-dot"></span>
+        <span class="biz-event-txt"><strong>Prochain événement :</strong> ${BIZ_EVENT.date} — ${BIZ_EVENT.label}</span>
+      </div>
+      <div class="biz-grid" id="biz-grid"></div>`;
+    const grid = document.getElementById('biz-grid');
+    BIZ_ITEMS.forEach((it, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'biz-card';
+      b.innerHTML = `<div class="biz-icon" style="background:${it.bg}; color:${it.color}">${it.svg}</div><div class="biz-bodywrap"><div class="biz-title">${it.title}</div><p class="biz-short">${it.short}</p><div class="biz-full">${it.html}</div></div><div class="biz-more">En savoir plus</div>`;
+      // uniformiser la hauteur de toutes les cartes à la plus haute:
+      requestAnimationFrame(() => {
+        const hs = [...grid.querySelectorAll('.biz-card')].map(x => x.getBoundingClientRect().height);
+        const mh = Math.round(Math.max(...hs));
+        grid.querySelectorAll('.biz-card').forEach(x => x.style.minHeight = mh + 'px');
+      });
+      b.addEventListener('click', () => {
+        const wasOpen = b.classList.contains('expanded');
+        grid.querySelectorAll('.biz-card.expanded').forEach(x => { x.classList.remove('expanded'); x.style.top = ''; x.style.maxHeight = ''; });
+        if (!wasOpen) {
+          const top = b.offsetTop;
+          const gh = grid.getBoundingClientRect().height;
+          b.style.top = top + 'px';
+          b.classList.add('expanded');
+          // la carte étendue peut monter sur la ligne suivante:
+          b.style.maxHeight = Math.max(gh - top + 300, 360) + 'px';
+          if (b.scrollHeight > (parseFloat(b.style.maxHeight) || 360)) {
+            b.style.overflowY = 'auto';
+          }
+        } else {
+          b.style.top = ''; b.style.maxHeight = ''; b.style.overflowY = '';
+        }
+      });
+      grid.appendChild(b);
+    });
+return;
+  }
+
+  if (state.mode === "sens") {
+    if (!state["sens-model"] || !state["sens-piece"]) {
+      const n = 2 - [state["sens-model"], state["sens-piece"]].filter(Boolean).length;
+      panel.innerHTML = `<div class="result-placeholder">Sens d\u2019ouverture — ${n} question${n > 1 ? 's' : ''} restante${n > 1 ? 's' : ''}.</div>`;
+      return;
+    }
+    showResult(panel2, getResultSens(state));
+    return;
+  }
+  if (state.mode === "bonus") {
+    const bp = state["bonus-product"];
+    const bc = state["bonus-context"];
+    const bss = state["bonus-status"], bws = state["bonus-warranty"], brs = state["bonus-repair"], bcs = state["bonus-cause"];
+    // Refus IMMÉDIAT si statut professionnel (bloquant avant toutes les autres questions)
+    if (bss === "professionnel") {
+      showResult(panel2, getResultBonus(state));
+      return;
+    }
+    const bAns = [bss, bp, bws, brs, bcs].filter(Boolean).length;
+    if (bAns < 5) {
+      panel.innerHTML = `<div class="result-placeholder">Questionnaire d'éligibilité — ${5 - bAns} question${5 - bAns > 1 ? 's' : ''} restante${5 - bAns > 1 ? 's' : ''} pour valider le bonus.</div>`;
+      return;
+    }
+    showResult(panel2, getResultBonus(state));
+    return;
+  }
+  if (state.mode === "retour") {
+    const hasRetract = state.retract && state.retract !== "none";
+    const hasEnseigne = state.enseigne && state.enseigne !== "none";
+    if (!hasRetract && !hasEnseigne) {
+      panel.innerHTML = `<div class="result-placeholder">Choisissez la <strong>situation de retour</strong> et/ou l'<strong>enseigne d'achat</strong> pour afficher les conditions applicables.</div>`;
+      return;
+    }
+    showResult(panel2, getResultRetour(state));
+    return;
+  }
+  const visible = QUESTIONS.filter(q => q.modes && q.modes.includes("garantie"));
+  const answered = visible.filter(q => state[q.id]).length;
+  const remaining = visible.length - answered;
+  if (answered < visible.length) {
+    panel.innerHTML = `<div class="result-placeholder">Répondez aux ${remaining} question${remaining > 1 ? 's' : ''} restante${remaining > 1 ? 's' : ''}.</div>`;
+    return;
+  }
+  showResult(panel2, getResult(state));
+}
+
+function showResult(panel, r) {
+  const icons = { "eligible":"✅", "partial":"⚠️", "not-eligible":"❌" };
+  const classes = { "eligible":"eligible", "partial":"partial", "not-eligible":"not-eligible" };
+  let html = `<div class="verdict-box ${classes[r.verdict]}"><div class="verdict-icon">${icons[r.verdict]}</div><div><h2>${r.title}</h2><p>${r.summary}</p></div></div>`;
+  r.cards.forEach(c => {
+    html += `<div class="quick-card"><h3>${c.tag ? `<span class="tag ${c.tag}">${c.tagLabel}</span>` : ""}${c.title}</h3>${c.body}</div>`;
+  });
+  panel.innerHTML = html;
+}
+
+// Annonce lecteur d'écran : observe la zone de résultat sans toucher à la
+// logique de verdict ; lit le titre et le résumé (pas les fiches entières).
+(function () {
+  const panel = document.getElementById('result-panel');
+  const status = document.getElementById('result-status');
+  if (!panel || !status || !window.MutationObserver) return;
+  new MutationObserver(() => {
+    const v = panel.querySelector('.verdict-box');
+    let msg = '';
+    if (v) {
+      const t = v.querySelector('h2'), p = v.querySelector('p');
+      msg = 'Réponse : ' + (t ? t.textContent.trim() : '') + (p ? '. ' + p.textContent.trim() : '');
+    } else if (panel.querySelector('.result-placeholder')) {
+      msg = panel.querySelector('.result-placeholder').textContent.trim();
+    } else if (panel.querySelector('.biz-card')) {
+      msg = 'Service Business : ' + panel.querySelectorAll('.biz-card').length + ' fiches affichées.';
+    }
+    if (msg && msg !== status.textContent) status.textContent = msg;
+    // « En savoir plus » : bouton atteignable au clavier, état ouvert/fermé annoncé
+    panel.querySelectorAll('.expand-link').forEach(l => {
+      l.setAttribute('role', 'button'); l.tabIndex = 0;
+      l.setAttribute('aria-expanded', l.classList.contains('open') ? 'true' : 'false');
+    });
+  }).observe(panel, { childList: true });
+  panel.addEventListener('click', e => {
+    const l = e.target.closest && e.target.closest('.expand-link');
+    if (l) l.setAttribute('aria-expanded', l.classList.contains('open') ? 'true' : 'false');
+  });
+  panel.addEventListener('keydown', e => {
+    const l = e.target.closest && e.target.closest('.expand-link');
+    if (l && (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar')) { e.preventDefault(); l.click(); }
+  });
+})();
+
+buildQuestionnaire();
+</script>
+  <script src="../assets/js/shared-app.js?v=202611281200"></script>
+</body>
+</html>
