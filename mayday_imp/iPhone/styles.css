@@ -3874,3 +3874,15 @@ body.guide-view-active .subtitle-container .image-title {
         height: 44px !important;
     }
 }
+
+/* ---- Guide : sélecteur d'images, pièce en cours, provenance de l'image (28/11) ---- */
+.guide-image-wrapper { position: relative; }
+.guide-image-nav { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); display: none; align-items: center; gap: 6px;
+  background: rgba(29,29,31,.72); color: #fff; border-radius: 980px; padding: 2px 6px; z-index: 2; }
+.guide-image-btn { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+.guide-image-btn:focus-visible { outline: 3px solid #4DA3FF; outline-offset: -3px; border-radius: 980px; }
+.guide-image-compteur { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 72px; text-align: center; }
+.guide-chapitre { align-self: flex-start; margin: 4px 0 8px; padding: 6px 12px; border-radius: 980px; font-size: 13px; font-weight: 700;
+  background: rgba(0,113,227,.10); color: #0056b3; }
+.guide-image-source { margin: 2px 16px 0; font-size: 12px; line-height: 1.35; color: #6C6C70; text-align: center; }
+@media (prefers-color-scheme: dark) { .guide-chapitre { background: rgba(77,163,255,.16); color: #8CC4FF; } .guide-image-source { color: #AEAEB2; } }

@@ -1484,8 +1484,14 @@ function renderGuideStep() {
         const counter = document.getElementById('guideStepCounter');
         const imgWrapper = document.getElementById('guideSlide');
 
+        // Plusieurs images pour une étape : sélecteur ‹ Image i/n ›
+        const listeImages = (Array.isArray(step.images) && step.images.length > 1) ? step.images : null;
+        if (guideImageEtape !== step) { guideImageEtape = step; guideImageIndex = 0; }
+        majNavImagesGuide(listeImages);
+        majChapitreEtLegende(step);
+
         if (img) {
-            const newSrc = step.image && step.image !== 'null' ? step.image : '';
+            const newSrc = listeImages ? listeImages[guideImageIndex] : (step.image && step.image !== 'null' ? step.image : '');
             const currentSrc = img.getAttribute('src') || '';
             
             if (newSrc && newSrc !== '') {
@@ -1612,6 +1618,66 @@ function renderGuideStep() {
     } catch (err) {
         // Silent catch for unexpected UI states
     }
+}
+
+// ---- Guide : sélecteur d'images, pièce en cours (guides enchaînés), provenance de l'image
+let guideImageIndex = 0, guideImageEtape = null;
+function guideImageSuivante(sens) {
+    const sec = currentGuideData && currentGuideData.sections[guideCurrentSection];
+    const st = sec && sec.steps[guideCurrentStep];
+    if (!st || !Array.isArray(st.images) || st.images.length < 2) return;
+    guideImageIndex = (guideImageIndex + sens + st.images.length) % st.images.length;
+    renderGuideStep();
+}
+function majNavImagesGuide(liste) {
+    const wrap = document.getElementById('guideImageWrapper');
+    if (!wrap) return;
+    let nav = document.getElementById('guideImageNav');
+    if (!nav) {
+        nav = document.createElement('div');
+        nav.id = 'guideImageNav';
+        nav.className = 'guide-image-nav';
+        nav.innerHTML = '<button type="button" class="guide-image-btn" aria-label="Image précédente" onclick="guideImageSuivante(-1)">‹</button>'
+            + '<span class="guide-image-compteur" id="guideImageCompteur" aria-live="polite"></span>'
+            + '<button type="button" class="guide-image-btn" aria-label="Image suivante" onclick="guideImageSuivante(1)">›</button>';
+        wrap.appendChild(nav);
+    }
+    if (liste) {
+        nav.style.display = 'flex';
+        document.getElementById('guideImageCompteur').textContent = `Image ${guideImageIndex + 1}/${liste.length}`;
+    } else {
+        nav.style.display = 'none';
+    }
+}
+function majChapitreEtLegende(step) {
+    const zone = document.querySelector('#guideSlide .guide-text-content');
+    if (!zone) return;
+    let chap = document.getElementById('guideChapitre');
+    if (!chap) {
+        chap = document.createElement('div');
+        chap.id = 'guideChapitre';
+        chap.className = 'guide-chapitre';
+        zone.insertBefore(chap, zone.firstChild);
+    }
+    chap.textContent = step.chapitre || '';
+    chap.style.display = step.chapitre ? 'block' : 'none';
+    let leg = document.getElementById('guideImageSource');
+    if (!leg) {
+        leg = document.createElement('p');
+        leg.id = 'guideImageSource';
+        leg.className = 'guide-image-source';
+        const wrap = document.getElementById('guideImageWrapper');
+        if (wrap) wrap.insertAdjacentElement('afterend', leg);
+    }
+    const textes = {
+        guide: `Illustration du guide « ${step.image_guide || ''} »`,
+        similaire: `Pas d’image Apple pour cette étape : illustration de la même opération (guide « ${step.image_guide || ''} »)`,
+        etape: `Pas d’image Apple pour cette étape : illustration de l’étape ${step.image_etape || 'voisine'}`,
+        schema: 'Pas d’image Apple pour cette étape : schéma des vis de la pièce'
+    };
+    const t = textes[step.image_source] || '';
+    leg.textContent = t;
+    leg.style.display = t ? 'block' : 'none';
 }
 
 function guideNavigate(direction) {
