@@ -986,14 +986,14 @@ function getResult(s) {
     } else if (isAccidental) {
       redirectBody = `
         <p><strong>Dommage non couvert par la loi européenne.</strong> La garantie légale et le droit à la réparation ne couvrent que les défauts de conformité, pas les dommages accidentels ou liquides.</p>
-        <p>Options : <strong>AppleCare+</strong> (franchise ${p.acScreen} écran ou verre arrière seul / ${p.acOther} système arrière ou autre) · <strong>Tarif hors garantie</strong> · <a href="https://repairprice.popalazerk.com" target="_blank" rel="noopener">Voir les tarifs</a></p>
+        <p>Options : <strong>AppleCare+</strong> (franchise ${p.acScreen} écran externe ou vitre arrière / ${p.acOther} autre dommage) · <strong>Tarif hors garantie</strong> · <a href="https://repairprice.popalazerk.com" target="_blank" rel="noopener">Voir les tarifs</a></p>
         <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
         <div class="expand-content">
           <p>La garantie légale de conformité couvre uniquement les défauts existant au moment de la livraison. Un écran cassé ou un dommage liquide n'est pas un défaut de conformité.</p>
           <p>AppleCare+ couvre les dommages accidentels avec franchise (2 incidents/12 mois). Sans AppleCare+, le tarif hors garantie s'applique.</p>
-          <p><strong>iPhone :</strong> la franchise de 29 € ne s'applique <strong>qu'au verre arrière seul</strong>. Si le système arrière est endommagé (boîtier + verre arrière), la franchise est de <strong>99 €</strong>.</p>
+          <p><strong>iPhone :</strong> la franchise de 29 € ne s'applique <strong>qu'à l'écran externe ou à la vitre arrière seule</strong>. Pour tout autre dommage — <strong>système central</strong> sur les iPhone 14 et suivants, <strong>système arrière</strong> sur les iPhone 12, 13, 14 Pro et 14 Pro Max — la franchise est de <strong>99 €</strong>.</p>
           <table class="price-table">
-            <tr><th>Produit</th><th>Écran ou verre arrière seul</th><th>Système arrière ou autre dommage</th></tr>
+            <tr><th>Produit</th><th>Écran externe ou vitre arrière</th><th>Autres dommages</th></tr>
             <tr><td>iPhone</td><td>29 €</td><td>99 €</td></tr>
             <tr><td>iPad</td><td>29 €</td><td>49–99 €</td></tr>
             <tr><td>Mac</td><td>99 €</td><td>259 €</td></tr>
@@ -1140,14 +1140,14 @@ const revendeurRedondant =
   if (s.condition === "accidental" || s.condition === "liquid") {
     const fee = s.condition === "liquid" ? p.acOther : p.acOther;
     cards.push({ title:"Dommage accidentel / liquide", tag:"orange", tagLabel:"Hors garantie", body:`
-      <p><strong>Garantie légale :</strong> ne couvre pas. <strong>AppleCare+ :</strong> franchise ${p.acScreen} (écran ou verre arrière seul) / ${p.acOther} (système arrière ou autre). <strong>Sans AppleCare :</strong> tarif hors garantie.</p>
+      <p><strong>Garantie légale :</strong> ne couvre pas. <strong>AppleCare+ :</strong> franchise ${p.acScreen} (écran externe ou vitre arrière) / ${p.acOther} (autre dommage). <strong>Sans AppleCare :</strong> tarif hors garantie.</p>
       <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
       <div class="expand-content">
         <p>La garantie légale de conformité couvre uniquement les défauts existant au moment de la livraison — pas les dommages accidentels ou liquides.</p>
         <p>AppleCare+ et AppleCare One couvrent les dommages accidentels avec une franchise fixe au lieu du tarif complet hors garantie.</p>
-        <p><strong>iPhone :</strong> 29 € si le verre arrière est seul cassé · 99 € si le système arrière est touché (boîtier + verre arrière).</p>
+        <p><strong>iPhone :</strong> 29 € si l'écran externe ou la vitre arrière est seul endommagé · 99 € pour tout autre dommage (système central sur les iPhone 14 et suivants, système arrière sur les iPhone 12, 13, 14 Pro et 14 Pro Max).</p>
         <table class="price-table">
-          <tr><th>Produit</th><th>Écran ou verre arrière seul</th><th>Système arrière ou autre dommage</th></tr>
+          <tr><th>Produit</th><th>Écran externe ou vitre arrière</th><th>Autres dommages</th></tr>
           <tr><td>iPhone</td><td>29 €</td><td>99 €</td></tr>
           <tr><td>iPad</td><td>29 €</td><td>49–99 €</td></tr>
           <tr><td>Mac</td><td>99 €</td><td>259 €</td></tr>
