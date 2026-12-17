@@ -356,6 +356,8 @@ function ui(){if(cur<-1)return;const s=seq[cur];$('pb').style.width=(cur+1)/seq.
  $('tray').innerHTML='<b class="h"></b>'+[1,2,3,4,5,6].map(n=>`<b class="h">${n}</b>`).join('')+[...'ABCDEFGHJKLM'].map(l=>`<b>${l}</b>`+[1,2,3,4,5,6].map(n=>by[l+n]?bit(by[l+n].k,by[l+n].d):'<u></u>').join('')).join('')}
 function jump(i){const t=i<0?$('intro'):els[i];if(!t)return;const r=t.getBoundingClientRect(),H=innerHeight;if(mob()){const y=i<0?0:scrollY+(r.top-H*.44);scrollTo({top:y,behavior:calm?'auto':'smooth'})}else{const S=$('col'),k=S.getBoundingClientRect();const y=i<0?0:S.scrollTop+(r.top+r.height/2)-(k.top+S.clientHeight/2);S.scrollTo({top:Math.max(0,y),behavior:calm?'auto':'smooth'})}}
 $('nx').onclick=()=>jump(cur+1);$('pv').onclick=()=>jump(cur-1);
+/* molette/trackpad partout -> défile la colonne guide (pointer-events:none la laisse passer au canvas) */
+$('stage').addEventListener('wheel',e=>{if(e.ctrlKey)return;const S=$('col');S.scrollTop+=e.deltaY;e.preventDefault()},{passive:false});
 addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight')jump(Math.min(cur+1,seq.length-1));if(e.key==='ArrowLeft')jump(cur-1)});
 $('picks').onclick=e=>{const b=e.target.closest('[data-r]');if(b){choose(b.dataset.r,1);ui();try{history.replaceState(null,'','#'+b.dataset.r)}catch(x){}}};
 $('kit').onclick=e=>{if(e.target.matches('.go'))jump(0);if(e.target.dataset.j)jump(+e.target.dataset.j)};
