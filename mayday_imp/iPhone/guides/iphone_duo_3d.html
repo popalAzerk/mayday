@@ -70,6 +70,313 @@ table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:ta
 #end{background:var(--card);border-radius:14px;padding:22px;margin:40px 0 110px}#end h2{font-size:28px;margin-bottom:8px}#end p{margin:8px 0}
 @media(max-width:899px){main{display:block}#stage{top:70px;height:44vh;height:44svh;background:var(--mat);z-index:3}#col{position:static;margin-top:0;height:auto;overflow:visible;width:auto;padding:0 16px}#intro{padding-top:20px}#kit{scroll-margin-top:46svh}.step{min-height:70vh;min-height:70svh;justify-content:flex-start;padding:14px 0}.step>div,#kit,#end{padding:18px}.step h2{font-size:25px}.phase{padding-top:36px}#trayb{top:10px;right:10px}#tray{top:58px;right:10px;grid-template-columns:14px repeat(6,17px);gap:2px 4px;padding:8px;font-size:13px;line-height:1}#tray svg,#tray u{width:17px;height:17px}}
 @media(max-width:899px) and (max-height:760px){#tray{grid-template-columns:repeat(14,17px);justify-content:center;left:10px}#tray .h{display:none}}
+/* css notes extrait de iPhone/styles.css (page 3D Duo) */
+/* ====================================================    NOTES MODAL — Mobile-First Design    Primary target: xs (≤480px) / bottom sheet iOS style    ==================================================== */  .notes-modal{
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: none;
+    justify-content: center;
+    align-items: center; /* Centered card style on ALL devices */
+    z-index: 10000;
+}
+.notes-modal.active{
+    display: flex;
+}
+/* Handle bar removed for centered card style */ .notes-modal-content::before{
+    display: none;
+}
+.notes-modal-content{
+    background: var(--bg-secondary, #fff);
+    border-radius: 24px; /* Fully rounded card */
+    width: 92%; /* Centered with side margins on mobile */
+    max-width: 400px; /* Cap size on mobile */
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+}
+.notes-modal-content{
+        width: 520px;
+        max-width: 95vw;
+        max-height: fit-content;
+        border-radius: 28px;
+        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+    }
+/* ---- Header ---- */ .notes-modal-header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 14px 10px;
+    border-bottom: 0.5px solid var(--divider-color, rgba(0,0,0,0.1));
+    gap: 10px;
+    flex-shrink: 0;
+}
+.notes-modal-title-group{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+/* Order: [Title] [lang-toggle] ... [close] */ .notes-modal-title{
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+    flex-shrink: 0;
+}
+.lang-toggle{
+    display: flex;
+    background: var(--system-gray-5, rgba(0,0,0,0.06));
+    border-radius: 7px;
+    padding: 2px;
+    flex-shrink: 0;
+}
+.lang-btn{
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    padding: 3px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: all 0.15s;
+    letter-spacing: -0.1px;
+}
+.lang-btn.active{
+    background: var(--card-bg, #fff);
+    color: var(--apple-blue); /* System blue for active language */
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+}
+.notes-modal-close{
+    background: var(--system-gray-5, rgba(0,0,0,0.06));
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s;
+    flex-shrink: 0;
+}
+.notes-modal-close:hover{
+    background: var(--system-gray-4, rgba(0,0,0,0.12));
+}
+.notes-modal-close:active{
+    background: var(--system-gray-3, rgba(0,0,0,0.18));
+}
+.notes-modal-close svg{
+    width: 14px;
+    height: 14px;
+    stroke: var(--text-secondary);
+    stroke-width: 2.5;
+}
+/* ---- Body ---- */ .notes-modal-body{
+    padding: 16px 20px 24px;
+    overflow-y: auto; /* Scrollable si le contenu dépasse max-height 85vh (écrans courts) — cartes du bas toujours cliquables */
+    flex-shrink: 1;
+    min-height: 0;
+    -webkit-overflow-scrolling: touch;
+}
+.notes-modal-body{
+        padding: 12px 14px 20px;
+    }
+.notes-modal-body::-webkit-scrollbar{
+    display: none;
+}
+/* ---- Grid — 4 columns icon grid ---- */ .notes-grid{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-auto-rows: 1fr; /* All rows have same height */
+    gap: 12px;
+}
+.notes-grid{
+        gap: 8px;
+    }
+.notes-grid{
+        grid-template-columns: repeat(3, 1fr); /* 3 columns for very narrow screens */
+        gap: 10px;
+    }
+/* ---- Component Card ---- */ /* --- Notes combinées (mode +) --- */ .combine-card{
+    border-style: dashed;
+}
+.combine-card .combine-plus{
+    font-size: 34px;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--text-color, #1d1d1f);
+    transition: color 0.2s ease;
+}
+.combine-card .notes-card-title{
+    font-size: 13px;
+}
+.combine-card:hover{ transform: translateY(-2px); }
+.combine-card.active{
+    background: #0071e3;
+    border-color: #0071e3;
+}
+.combine-card.active .combine-plus, .combine-card.active .notes-card-title{
+    color: #fff;
+}
+.combine-bar{
+    display: none;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color, rgba(0,0,0,0.10));
+    font-size: 14px;
+    color: var(--text-color, #1d1d1f);
+    text-align: center;
+}
+.combine-bar.visible{ display: block; }
+.combine-bar .combine-count{ font-weight: 600; }
+.notes-card.combine-selected{
+    border: 2px solid #0071e3;
+    box-shadow: 0 0 0 4px rgba(0,113,227,0.15);
+}
+.combine-actions{
+    display: none;
+    width: 100%;
+    margin-top: 4px;
+}
+.combine-actions.visible{ display: flex; gap: 10px; }
+.combine-btn{
+    flex: 1;
+    padding: 12px 18px;
+    border-radius: 14px;
+    border: none;
+    background: #0071e3;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.combine-btn.secondary{
+    background: var(--card-bg);
+    color: var(--text-color, #1d1d1f);
+    border: 1px solid var(--border-color, rgba(0,0,0,0.12));
+}
+.notes-card{
+    background: var(--card-bg);
+    border: 0.5px solid var(--border-color, rgba(0,0,0,0.08));
+    border-radius: 12px;   /* cartes de notes : moins arrondies */
+    /* Aspect ratio removed to allow uniform grid height */
+    min-height: 114px; 
+    height: 100%;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.12, 0.4, 0.29, 1.46);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;   /* le titre réserve 2 lignes : le bloc icône+titre a la même hauteur partout */
+    padding: 12px 6px 10px;
+    gap: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    -webkit-tap-highlight-color: transparent;
+    min-width: 0; /* Force shrinkage */
+    width: 100%;
+}
+.notes-card{
+        min-height: 100px;
+    }
+.notes-card:hover{
+    transform: scale(1.04);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    border-color: var(--apple-blue);
+}
+.notes-card:active{
+    transform: scale(0.94);
+    transition: transform 0.08s ease;
+}
+.notes-card-icon{
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border-radius: 12px;
+    flex: 0 0 auto;      /* l'icône garde sa taille : c'est elle qui donne le rythme de la grille */
+}
+.notes-card-icon{
+        width: 40px;
+        height: 40px;
+    }
+.notes-card-icon{
+        width: 36px;
+        height: 36px;
+    }
+.notes-card-title{
+    font-size: 11px;
+    text-align: center;
+    color: var(--text-primary);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.1px;
+    width: 100%;
+    overflow-wrap: break-word;
+    word-break: normal;
+    /* deux lignes maximum, puis points de suspension */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    min-height: 2.3em;   /* hauteur réservée à 2 lignes : les titres s'alignent entre eux */
+}
+/* Hidden elements */ .notes-card-icon-wrapper, .notes-card-badge, .notes-card-text{
+    display: none;
+}
+/* ---- Disclaimer ---- */ .notes-disclaimer{
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: var(--system-gray-6, rgba(0,0,0,0.03));
+    border-radius: 10px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    text-align: left;
+    border: 0.5px solid var(--border-color, rgba(0,0,0,0.06));
+}
+/* ====================================================    COPY TOAST — iOS pill notification    ==================================================== */ .copy-toast{
+    position: fixed;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--text-primary);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 10001;
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.19, 1, 0.22, 1);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: -0.2px;
+    pointer-events: none;
+}
+.copy-toast.show{
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+.copy-toast-icon{
+    width: 15px;
+    height: 15px;
+    color: var(--apple-green);
+}
+:root{--bg-secondary:#FFFFFF}
+[data-theme="dark"]{--bg-secondary:#1C1C1E}
+
 </style>
 <section id="kit" aria-live="polite"></section><div id="steps"></div>
 <section id="end"><h2>À savoir avant de s’y fier</h2>
@@ -373,4 +680,147 @@ choose(location.hash.slice(1));ui();
 if(window.__test)window.__duo={RP,S,seq:()=>seq,choose,jump,snap:()=>snap,obj,marks,M,get cur(){return cur}};
 }</script>
 <script src="../../assets/js/shared-app.js?v=202611052030"></script>
+<!-- Overlay actions vue 3D (retour springboard + notes) -->
+<div id="topbar3d" style="position:fixed;top:76px;left:14px;z-index:20;display:flex;gap:8px;pointer-events:none">
+  <button id="exit3d" style="pointer-events:auto;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:600 13px/1 -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:var(--elev);cursor:pointer" aria-label="Fermer la vue 3D et revenir aux icônes des pièces">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+    Fermer
+  </button>
+  <button class="overlay-button icon-note" aria-label="Afficher les notes" style="pointer-events:auto;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px 0 10px;border:0;border-radius:999px;background:var(--card);color:var(--ink);font:600 13px/1 -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:var(--elev);cursor:pointer">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:2"><path d="M14 2H6a2 2 0 0 0 -2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+    Notes
+  </button>
+</div>
+<script>document.getElementById('exit3d').addEventListener('click',function(){location.href='iphone_duo_screw.html'});</script><!-- Notes Modal -->
+    <div class="notes-modal" id="notesModal">
+        <div class="notes-modal-content">
+            <div class="notes-modal-header">
+                <div class="notes-modal-title-group">
+                    <div class="notes-modal-title">Notes de Réparation</div>
+                    <div class="lang-toggle">
+                        <button class="lang-btn" id="langBtnEn" onclick="setLanguage('en', event)">EN</button>
+                        <button class="lang-btn active" id="langBtnFr" onclick="setLanguage('fr', event)">FR</button>
+                    </div>
+                </div>
+                <button class="notes-modal-close" id="closeNotesModal" aria-label="Quitter les notes">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="notes-modal-body">
+                <div class="combine-bar" id="combineBar">
+                    Mode combiné : sélectionne <span class="combine-count" id="combineCount">0</span>/3 pièces
+                </div>
+                <div class="notes-grid" id="notesGrid">
+                    <!-- Component cards will be dynamically inserted here -->
+                </div>
+                <div class="combine-actions" id="combineActions">
+                    <button class="combine-btn" id="combineCopy">Copier la note combinée</button>
+                    <button class="combine-btn secondary" id="combineClear">Effacer</button>
+                </div>
+                <p class="notes-disclaimer">
+                    <strong>Note : </strong> Les notes pré-écrites fournies constituent un support général et
+                    n'interdisent en aucun cas l'ajout ou l'utilisation de notes personnelles et spécifiques de votre
+                    part.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Copy Toast Notification -->
+    <div class="copy-toast" id="copyToast">
+        <svg class="copy-toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M20 6L9 17L4 12" stroke-width="3"></path>
+        </svg>
+        <span>Copié dans le presse-papier !</span>
+    </div>
+
+    
+<script>window.repairDependencyData = {
+    "Outer Display": {
+        "name_fr": "Écran externe",
+        "prerequisites": []
+    },
+    "Inner Display": {
+        "name_fr": "Écran interne",
+        "prerequisites": []
+    },
+    "Back Glass": {
+        "name_fr": "Vitre arrière",
+        "prerequisites": []
+    },
+    "Cover Layer": {
+        "name_fr": "Couche de protection",
+        "prerequisites": []
+    },
+    "Battery 1": {
+        "name_fr": "Batterie 1",
+        "prerequisites": []
+    },
+    "Battery 2": {
+        "name_fr": "Batterie 2",
+        "prerequisites": []
+    },
+    "Camera": {
+        "name_fr": "Appareil photo",
+        "prerequisites": []
+    },
+    "FaceTime Camera": {
+        "name_fr": "Caméra avant interne",
+        "prerequisites": []
+    },
+    "Outer Front Camera": {
+        "name_fr": "Caméra avant externe",
+        "prerequisites": []
+    },
+    "Top Speaker": {
+        "name_fr": "Haut-parleur supérieur",
+        "prerequisites": []
+    },
+    "Bottom Speaker": {
+        "name_fr": "Haut-parleur inférieur",
+        "prerequisites": []
+    },
+    "Main Microphone": {
+        "name_fr": "Microphone principal",
+        "prerequisites": []
+    },
+    "Taptic Engine": {
+        "name_fr": "Moteur Taptic",
+        "prerequisites": []
+    },
+    "Logic Board": {
+        "name_fr": "Carte logique",
+        "prerequisites": []
+    },
+    "Input Output Board": {
+        "name_fr": "Carte entrées-sorties",
+        "prerequisites": []
+    },
+    "USB C Connector": {
+        "name_fr": "Connecteur USB-C",
+        "prerequisites": []
+    },
+    "Touch ID Control Buttons": {
+        "name_fr": "Boutons Touch ID et appareil photo",
+        "prerequisites": []
+    },
+    "Volume Buttons": {
+        "name_fr": "Boutons de volume",
+        "prerequisites": []
+    },
+    "Enclosure": {
+        "name_fr": "Châssis",
+        "prerequisites": []
+    },
+    "Inner Display Assembly": {
+        "name_fr": "Ensemble écran interne",
+        "prerequisites": []
+    }
+};</script>
+<script src="../js/app.js?v=202611271300" defer></script>
 </body></html>
