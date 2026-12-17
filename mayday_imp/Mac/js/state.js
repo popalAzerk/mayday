@@ -172,18 +172,16 @@ window.saveScheduleToStorage = async function () {
     // 2. Try to save to Server
     if (window.isServerAvailable) {
         try {
-            const res = await fetch(window.SERVER_URL, {
+            await fetch(window.SERVER_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data)
             });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
             window.showToast("Sauvegardé (Serveur + Local)");
         } catch (e) {
             console.error("Sync Failed:", e);
             window.showToast("Sauvegardé (Local uniquement - Connexion perdue)");
             window.isServerAvailable = false;
-            if (window.updateSyncStatus) window.updateSyncStatus(false);
         }
     } else {
         // window.showToast("Sauvegardé (Local)"); // Don't spam toasts in standalone mode

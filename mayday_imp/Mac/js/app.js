@@ -5,44 +5,6 @@
 // handlers functions are global
 // diagnosticsData is global
 
-// Synchronisation serveur (/api/data) : en cas d'échec, message visible dans la
-// carte Planning (au lieu de la seule console) ; masqué quand le serveur répond.
-window.updateSyncStatus = function (ok) {
-    const el = document.getElementById('sync-status');
-    if (el) el.hidden = !!ok;
-};
-window.syncFromServer = function () {
-    return window.checkServerStatus().then(online => {
-        if (!online) { window.updateSyncStatus(false); return false; }
-        return fetch(window.SERVER_URL)
-            .then(res => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
-            .then(data => {
-                window.updateSyncStatus(true);
-                if (Array.isArray(data) && data.length > 0) {
-                    console.log("Sync: Loaded schedule from server");
-                    window.state.scheduledRepairs = data;
-                    window.render(window.macData);
-                }
-                return true;
-            })
-            .catch(e => {
-                // Réponse illisible (ex. page HTML au lieu de JSON) : ne pas annoncer
-                // ensuite une sauvegarde serveur qui n'aura pas lieu.
-                console.error("Sync Error:", e);
-                window.isServerAvailable = false;
-                window.updateSyncStatus(false);
-                return false;
-            });
-    });
-};
-window.retrySync = function (btn) {
-    if (btn) btn.disabled = true;
-    window.syncFromServer().then(ok => {
-        if (btn) btn.disabled = false;
-        if (ok) window.showToast('Synchronisation rétablie');
-    });
-};
-
 // Initialize Application
 window.init = function () {
     try {
@@ -70,8 +32,25 @@ window.init = function () {
         // Setup event listeners
         window.setupSliderEvents();
 
-        // Check for Auto-Sync Server (état affiché dans la carte Planning)
-        window.syncFromServer();
+        // Check for Auto-Sync Server
+        window.checkServerStatus().then(online => {
+            if (online) {
+                // Determine source of truth logic could be complex. 
+                // For now, simpler: Use Server data if local is empty or server has data?
+                // Or just try to fetch server data to merge?
+                // Let's keep it simple: Fetch server data on load.
+                fetch(window.SERVER_URL)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (Array.isArray(data) && data.length > 0) {
+                            console.log("Sync: Loaded schedule from server");
+                            window.state.scheduledRepairs = data;
+                            window.render(window.macData);
+                        }
+                    })
+                    .catch(e => console.error("Sync Error:", e));
+            }
+        });
 
         // Initial render
         window.render(window.macData);
@@ -81,17 +60,6 @@ window.init = function () {
         console.error('Failed to initialize application:', error);
     }
 };
-
-// Clavier : les cartes et lignes cliquables (role="button") s'activent avec
-// Entrée ou Espace, comme un bouton natif.
-document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
-    const el = e.target;
-    if (!el || !el.matches || el.matches('button, a, input, select, textarea')) return;
-    if (!el.matches('[role="button"]')) return;
-    e.preventDefault();
-    el.click();
-});
 
 // Start the application when DOM is loaded
 if (document.readyState === 'loading') {

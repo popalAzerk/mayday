@@ -7,10 +7,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Loi Réparation">
     <meta name="theme-color" content="#000000">
-    <link rel="apple-touch-icon" href="../iPhone/icons_repair/Parts.png">
-    <link rel="icon" type="image/png" href="../iPhone/icons_repair/Parts.png" sizes="256x256">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" href="favicon.png" sizes="180x180">
 <title>Biblio — Genius Bar</title>
-<link rel="stylesheet" href="../assets/css/shared-theme.css?v=202611281200">
+<link rel="stylesheet" href="../assets/css/shared-theme.css?v=202610050952">
 <style>
   :root{
     /* Mappé sur le thème Mayday (shared-theme.css) — Liquid Glass */
@@ -73,7 +73,7 @@
     appearance:none; -webkit-appearance:none; border:none; margin:0; font-family:inherit; font-size:16px;
   }
   .select-box select:focus{ outline:none; }
-  .select-box .value{ font-size:19px; font-weight:600; letter-spacing:-0.01em; color:var(--text); padding-top:2px; line-height:1.25; white-space:normal; overflow-wrap:anywhere; text-wrap:pretty; }
+  .select-box .value{ font-size:19px; font-weight:600; letter-spacing:-0.01em; color:var(--text); padding-top:2px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   .select-box .chevron{ position:absolute; right:16px; top:50%; transform:translateY(-50%); width:13px; height:13px; color:var(--text-secondary); pointer-events:none; }
 
   /* Result */
@@ -149,17 +149,16 @@
   .biz-full p:last-child{ margin-bottom:0; }
   .biz-full a{ color:var(--accent); text-decoration:none; font-weight:500; }
 
-  .tag{ display:inline-block; font-size:12px; font-weight:600; padding:2px 9px; border-radius:980px; margin-right:5px; background:color-mix(in srgb, var(--accent) 10%, transparent); color:var(--accent); }
+  .tag{ display:inline-block; font-size:10.5px; font-weight:600; padding:2px 9px; border-radius:980px; margin-right:5px; background:color-mix(in srgb, var(--accent) 10%, transparent); color:var(--accent); }
   .tag.red{ background:color-mix(in srgb, var(--ac-red) 10%, transparent); color:var(--ac-red); }
   .tag.green{ background:color-mix(in srgb, var(--ac-green) 12%, transparent); color:var(--ac-green); }
   .tag.orange{ background:color-mix(in srgb, var(--ac-orange) 12%, transparent); color:var(--ac-orange); }
 
   /* Expandable "En savoir plus" */
   .expand-link{
-    display:inline-flex; align-items:center; min-height:44px; font-size:13px; font-weight:500; color:var(--accent);
-    cursor:pointer; margin-top:0; user-select:none;
+    display:inline-block; font-size:13px; font-weight:500; color:var(--accent);
+    cursor:pointer; margin-top:6px; user-select:none;
   }
-  .expand-link:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
   .expand-link:hover{ color:var(--accent-hover); text-decoration:underline; }
   .expand-link::after{ content:" ›"; font-size:14px; transition:transform .2s ease; display:inline-block; }
   .expand-link.open::after{ transform:rotate(90deg); }
@@ -183,7 +182,7 @@
   .callout.success strong{ color:var(--ac-green); }
 
   .price-table{ width:100%; border-collapse:collapse; margin:10px 0; font-size:13px; }
-  .price-table th{ text-align:left; font-size:12px; color:var(--text-secondary); font-weight:500; padding:6px 10px; border-bottom:1px solid var(--border-soft); }
+  .price-table th{ text-align:left; font-size:11.5px; color:var(--text-secondary); font-weight:500; padding:6px 10px; border-bottom:1px solid var(--border-soft); }
   .price-table td{ padding:8px 10px; border-bottom:1px solid var(--border-soft); }
   .price-table tr:last-child td{ border-bottom:none; }
 
@@ -205,7 +204,6 @@
     .footer a{ color:var(--text-secondary); text-decoration:none; }
   .footer a:hover{ color:var(--accent); text-decoration:underline; }
   ::selection{ background:color-mix(in srgb, var(--accent) 30%, transparent); }
-  .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 
   @media(max-width:480px){
     
@@ -258,10 +256,7 @@
   <p class="subtitle">Bibliothèque Genius Bar : choisissez le type de demande et obtenez la réponse adaptée.</p>
 
   <div class="select-group" id="questionnaire"></div>
-  <section class="result-zone" aria-label="Réponse">
-    <p id="result-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
-    <div class="result-panel" id="result-panel"></div>
-  </section>
+  <div class="result-panel" id="result-panel"></div>
 </div>
 
 <script>
@@ -991,13 +986,14 @@ function getResult(s) {
     } else if (isAccidental) {
       redirectBody = `
         <p><strong>Dommage non couvert par la loi européenne.</strong> La garantie légale et le droit à la réparation ne couvrent que les défauts de conformité, pas les dommages accidentels ou liquides.</p>
-        <p>Options : <strong>AppleCare+</strong> (franchise ${p.acScreen} écran / ${p.acOther} autre) · <strong>Tarif hors garantie</strong> · <a href="https://repairprice.popalazerk.com" target="_blank" rel="noopener">Voir les tarifs</a></p>
+        <p>Options : <strong>AppleCare+</strong> (franchise ${p.acScreen} écran externe ou vitre arrière / ${p.acOther} autre dommage) · <strong>Tarif hors garantie</strong> · <a href="https://repairprice.popalazerk.com" target="_blank" rel="noopener">Voir les tarifs</a></p>
         <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
         <div class="expand-content">
           <p>La garantie légale de conformité couvre uniquement les défauts existant au moment de la livraison. Un écran cassé ou un dommage liquide n'est pas un défaut de conformité.</p>
           <p>AppleCare+ couvre les dommages accidentels avec franchise (2 incidents/12 mois). Sans AppleCare+, le tarif hors garantie s'applique.</p>
+          <p><strong>iPhone :</strong> la franchise de 29 € ne s'applique <strong>qu'à l'écran externe ou à la vitre arrière seule</strong>. Pour tout autre dommage — <strong>système central</strong> sur les iPhone 14 et suivants, <strong>système arrière</strong> sur les iPhone 12, 13, 14 Pro et 14 Pro Max — la franchise est de <strong>99 €</strong>.</p>
           <table class="price-table">
-            <tr><th>Produit</th><th>Écran/verre</th><th>Autre dommage</th></tr>
+            <tr><th>Produit</th><th>Écran externe ou vitre arrière</th><th>Autres dommages</th></tr>
             <tr><td>iPhone</td><td>29 €</td><td>99 €</td></tr>
             <tr><td>iPad</td><td>29 €</td><td>49–99 €</td></tr>
             <tr><td>Mac</td><td>99 €</td><td>259 €</td></tr>
@@ -1144,13 +1140,14 @@ const revendeurRedondant =
   if (s.condition === "accidental" || s.condition === "liquid") {
     const fee = s.condition === "liquid" ? p.acOther : p.acOther;
     cards.push({ title:"Dommage accidentel / liquide", tag:"orange", tagLabel:"Hors garantie", body:`
-      <p><strong>Garantie légale :</strong> ne couvre pas. <strong>AppleCare+ :</strong> franchise ${p.acScreen} (écran) / ${p.acOther} (autre). <strong>Sans AppleCare :</strong> tarif hors garantie.</p>
+      <p><strong>Garantie légale :</strong> ne couvre pas. <strong>AppleCare+ :</strong> franchise ${p.acScreen} (écran externe ou vitre arrière) / ${p.acOther} (autre dommage). <strong>Sans AppleCare :</strong> tarif hors garantie.</p>
       <span class="expand-link" onclick="toggleExpand(this)">En savoir plus</span>
       <div class="expand-content">
         <p>La garantie légale de conformité couvre uniquement les défauts existant au moment de la livraison — pas les dommages accidentels ou liquides.</p>
         <p>AppleCare+ et AppleCare One couvrent les dommages accidentels avec une franchise fixe au lieu du tarif complet hors garantie.</p>
+        <p><strong>iPhone :</strong> 29 € si l'écran externe ou la vitre arrière est seul endommagé · 99 € pour tout autre dommage (système central sur les iPhone 14 et suivants, système arrière sur les iPhone 12, 13, 14 Pro et 14 Pro Max).</p>
         <table class="price-table">
-          <tr><th>Produit</th><th>Écran/verre</th><th>Autre dommage</th></tr>
+          <tr><th>Produit</th><th>Écran externe ou vitre arrière</th><th>Autres dommages</th></tr>
           <tr><td>iPhone</td><td>29 €</td><td>99 €</td></tr>
           <tr><td>iPad</td><td>29 €</td><td>49–99 €</td></tr>
           <tr><td>Mac</td><td>99 €</td><td>259 €</td></tr>
@@ -1713,9 +1710,6 @@ function getResultRetour(s) {
 
 // ========== UI ==========
 const state = { mode:"sens", country:"france", product:"", purchase:"", age:"", condition:"", "prior-repair":"", retract:"none", enseigne:"none" };
-// Questions répondues via l'interface : leur valeur reste affichée quand le
-// questionnaire est reconstruit (changement de type de demande, cascade).
-const answeredIds = new Set();
 
 function toggleExpand(link) {
   const content = link.nextElementSibling;
@@ -1825,16 +1819,7 @@ function buildQuestionnaire() {
     container.appendChild(box);
     const sel = box.querySelector('select');
     const val = box.querySelector('.value');
-    // Afficher la valeur réellement retenue par la logique : la valeur par
-    // défaut déclarée (Pays d'achat = France, cf. defaultValue et getResult)
-    // ou une réponse déjà donnée — jamais « — » devant une valeur cachée.
-    const cur = state[q.id];
-    if (cur && (q.defaultValue !== undefined || answeredIds.has(q.id))) {
-      const curOpt = opts.find(o => o.value === cur);
-      if (curOpt) { sel.value = cur; val.textContent = curOpt.label; }
-    }
     sel.addEventListener('change', e => {
-      answeredIds.add(q.id);
       state[q.id] = e.target.value;
       val.textContent = opts.find(o => o.value === e.target.value).label;
       buildQuestionnaire();
@@ -2134,42 +2119,8 @@ function showResult(panel, r) {
   panel.innerHTML = html;
 }
 
-// Annonce lecteur d'écran : observe la zone de résultat sans toucher à la
-// logique de verdict ; lit le titre et le résumé (pas les fiches entières).
-(function () {
-  const panel = document.getElementById('result-panel');
-  const status = document.getElementById('result-status');
-  if (!panel || !status || !window.MutationObserver) return;
-  new MutationObserver(() => {
-    const v = panel.querySelector('.verdict-box');
-    let msg = '';
-    if (v) {
-      const t = v.querySelector('h2'), p = v.querySelector('p');
-      msg = 'Réponse : ' + (t ? t.textContent.trim() : '') + (p ? '. ' + p.textContent.trim() : '');
-    } else if (panel.querySelector('.result-placeholder')) {
-      msg = panel.querySelector('.result-placeholder').textContent.trim();
-    } else if (panel.querySelector('.biz-card')) {
-      msg = 'Service Business : ' + panel.querySelectorAll('.biz-card').length + ' fiches affichées.';
-    }
-    if (msg && msg !== status.textContent) status.textContent = msg;
-    // « En savoir plus » : bouton atteignable au clavier, état ouvert/fermé annoncé
-    panel.querySelectorAll('.expand-link').forEach(l => {
-      l.setAttribute('role', 'button'); l.tabIndex = 0;
-      l.setAttribute('aria-expanded', l.classList.contains('open') ? 'true' : 'false');
-    });
-  }).observe(panel, { childList: true });
-  panel.addEventListener('click', e => {
-    const l = e.target.closest && e.target.closest('.expand-link');
-    if (l) l.setAttribute('aria-expanded', l.classList.contains('open') ? 'true' : 'false');
-  });
-  panel.addEventListener('keydown', e => {
-    const l = e.target.closest && e.target.closest('.expand-link');
-    if (l && (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar')) { e.preventDefault(); l.click(); }
-  });
-})();
-
 buildQuestionnaire();
 </script>
-  <script src="../assets/js/shared-app.js?v=202611281200"></script>
+  <script src="../assets/js/shared-app.js?v=202610050952"></script>
 </body>
 </html>

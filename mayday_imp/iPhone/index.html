@@ -1,25 +1,13 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>iPhone Screw Diagrams</title>
-    <link rel="icon" type="image/png" href="icons_repair/Parts.png" sizes="256x256">
     <script>(function(){try{var t=localStorage.getItem('apple-hub-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
     <!-- Master Portal Shared Theme -->
-    <link rel="stylesheet" href="../assets/css/shared-theme.css?v=202611281200">
+    <link rel="stylesheet" href="../assets/css/shared-theme.css?v=202609261627">
     <style>
-        /* Encres lisibles (audit Impeccable 27/11/2026) : texte des pastilles et badges ≥ 4,5:1 */
-        :root {
-            --pill-ink: #0062CC;      /* 5,1:1 sur le fond gris de la pastille, 5,7:1 sur la carte */
-            --pill-on-ink: #ffffff;   /* survol : blanc sur #0062CC = 5,8:1 */
-            --badge-red: #D70015;     /* blanc sur #D70015 = 5,4:1 (le #FF3B30 donnait 3,6:1) */
-        }
-        html[data-theme="dark"] {
-            --pill-ink: #4DA3FF;      /* 5,3:1 sur la pastille sombre */
-            --pill-on-ink: #000000;
-        }
-
         html, body {
             min-height: 100vh;
             margin: 0;
@@ -30,38 +18,32 @@
         .container {
             max-width: 1400px;
             margin: 0 auto;
-            padding: 84px 24px 10px;
-            min-height: 100vh;
+            padding: 65px 24px 10px; /* Reduced for more space */
+            height: 100vh; /* Fixed height to prevent scroll */
             display: flex;
             flex-direction: column;
             position: relative;
             z-index: 1;
             overflow: visible;
         }
-
+        
         .header-section {
-            margin-top: 0;
-            margin-bottom: 4px;
+            margin-top: 30px;
+            margin-bottom: 8px; /* Reduced from 10px */
             text-align: center;
             flex-shrink: 0;
             animation: fadeInDown 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
         }
 
-        /* Titre : convention validée par José (56 px, 700, -1,8 px, dégradé gris) */
         .header-section h1 {
-            font-size: 56px;
-            letter-spacing: -1.8px;
+            font-size: 24px;
+            letter-spacing: -1.5px;
             font-weight: 700;
-            line-height: 1.1;
-            margin-bottom: 4px;
+            margin-bottom: 2px;
             background: linear-gradient(135deg, var(--apple-text) 0%, var(--apple-text-secondary) 100%);
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
-        }
-
-        .header-section p {
-            font-size: 17px;
         }
 
         .series-container-wrapper {
@@ -75,38 +57,36 @@
             width: 100%;
         }
 
-        /* Bureau : grille de deux rangées qui défile à l'horizontale (vue conservée).
-           La barre de défilement reste visible : les séries hors champ se devinent. */
         .series-grid {
             display: grid;
-            grid-template-rows: repeat(2, auto);
+            grid-template-rows: repeat(2, 1fr);
             grid-auto-flow: column;
-            grid-auto-columns: 188px;
-            gap: 16px;
+            grid-auto-columns: 180px;
+            gap: 32px 16px;
             margin-left: 0;
             overflow-x: auto;
             scroll-snap-type: x mandatory;
-            padding: 6px 40px 16px 160px;
+            padding: 20px 40px 28px 160px;
             scroll-behavior: smooth;
-            scrollbar-width: thin;
-            scrollbar-color: var(--apple-gray-3) transparent;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
 
-        .series-grid::-webkit-scrollbar { height: 8px; }
-        .series-grid::-webkit-scrollbar-track { background: transparent; }
-        .series-grid::-webkit-scrollbar-thumb { background: var(--apple-gray-3); border-radius: 4px; }
+        .series-grid::-webkit-scrollbar {
+            display: none;
+        }
 
         .card-new-badge {
             position: absolute;
-            top: 10px;
-            left: 10px;
-            padding: 3px 9px;
+            top: 12px;
+            left: 12px;
+            padding: 3px 10px;
             border-radius: 10px;
-            background: var(--badge-red);
+            background: var(--apple-red, #ff3b30);
             color: #fff;
             font-size: 11px;
             font-weight: 700;
-            letter-spacing: 0.3px;
+            letter-spacing: 0.5px;
             z-index: 2;
         }
 
@@ -116,6 +96,7 @@
             height: auto;
             scroll-snap-align: start;
             position: relative;
+            text-decoration: none;
             color: var(--apple-text);
             transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.3s ease;
             opacity: 0;
@@ -129,14 +110,9 @@
             box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
         }
 
-        @media (hover: hover) {
-            .series-card:hover {
-                transform: scale(1.03) translateY(-4px);
-                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
-            }
-            .series-card:hover .series-image {
-                transform: scale(1.05);
-            }
+        .series-card:hover {
+            transform: scale(1.03) translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
         }
 
         .series-card:last-child {
@@ -160,21 +136,27 @@
         .series-card:nth-child(15) { animation-delay: 0.75s; }
         .series-card:nth-child(16) { animation-delay: 0.8s; }
 
-        .card-image-box {
+.card-image-box {
             width: 100%;
-            height: 100px;
+            height: 130px;
             padding: 0;
             border-radius: 16px;
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 6px;
+            margin-bottom: 8px;
             position: relative;
             background: var(--apple-card-bg);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
             box-shadow: none;
             transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
             border: none !important;
+        }
+
+        .series-card:hover .series-image {
+            transform: scale(1.05);
         }
 
         .series-image {
@@ -188,6 +170,28 @@
             padding: 0 !important;
             background: transparent !important;
         }
+        
+        .img-contain {
+            object-fit: contain;
+            padding: 20px;
+        }
+        
+        .image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 10px 8px 6px;
+            text-align: center;
+            pointer-events: none;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
 
         .card-info {
             text-align: center;
@@ -198,20 +202,19 @@
         }
 
         .series-title {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 600;
-            margin: 6px 0 2px 0;
+            margin: 6px 0 4px 0;
             letter-spacing: -0.3px;
             color: var(--apple-text);
             line-height: 1.2;
         }
 
-        /* Pastilles de modèle : cible de 44 px (lien), pastille visible de 30 px (span) */
         .model-pills {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 0 4px;
+            gap: 6px;
             margin-top: 0;
         }
 
@@ -219,53 +222,32 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 44px;
-            min-height: 44px;
-            padding: 0 2px;
-            font-size: 12px;
-            font-weight: 600;
-            letter-spacing: 0.2px;
-            line-height: 1;
+            padding: 3px 8px;
+            font-size: 9px;
+            font-weight: 500;
+            border-radius: 980px;
             text-decoration: none;
-            white-space: nowrap;
-            color: var(--pill-ink);
-            border-radius: 980px;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        .model-pill span {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 40px;
-            height: 30px;
-            padding: 0 8px;
-            border-radius: 980px;
+            transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
             background: var(--apple-gray-6);
-            transition: background 0.2s ease, color 0.2s ease, transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+            color: var(--apple-blue);
+            border: 0.5px solid transparent;
+            white-space: nowrap;
         }
 
-        .model-pill:hover span {
-            background: var(--pill-ink);
-            color: var(--pill-on-ink);
+        .model-pill.outline {
+            background: transparent;
+            border-color: var(--apple-blue);
         }
 
-        .model-pill:active span {
+        .model-pill:hover {
+            background: var(--apple-blue);
+            color: white;
+            transform: scale(1.05);
+            filter: brightness(1.1);
+        }
+
+        .model-pill:active {
             transform: scale(0.95);
-        }
-
-        .model-pill:focus-visible {
-            outline: none;
-        }
-
-        .model-pill:focus-visible span {
-            outline: 2px solid var(--pill-ink);
-            outline-offset: 2px;
-        }
-
-        /* Accès direct Série → Modèle : téléphone uniquement (rempli par js/index_logic.js) */
-        .model-picker {
-            display: none;
         }
 
         @keyframes fadeInDown {
@@ -278,10 +260,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        @media (prefers-reduced-motion: reduce) {
-            .header-section, .series-card { animation: none; opacity: 1; }
-            .series-card, .series-image, .model-pill span { transition: none; }
-        }
         /* Hamburger Menu & Overlay */
         .header-left {
             position: fixed;
@@ -368,10 +346,9 @@
         }
 
         .menu-title { font-weight: 600; font-size: 18px; }
-        .close-menu {
-            background: none; border: none; color: var(--pill-ink);
-            font-size: 16px; font-weight: 600; cursor: pointer;
-            min-width: 44px; min-height: 44px;
+        .close-menu { 
+            background: none; border: none; color: var(--apple-blue); 
+            font-size: 16px; font-weight: 500; cursor: pointer; 
         }
 
         .menu-content { padding: 20px 0; }
@@ -433,92 +410,159 @@
         }
         .submenu-item:hover { color: var(--apple-text); }
 
-        /* Téléphone : accès direct Série → Modèle puis liste verticale de toutes les séries
-           (audit Impeccable 27/11/2026 : 11 séries sur 15 étaient cachées dans un défilement horizontal) */
         @media (max-width: 600px) {
-            html, body { overflow-y: auto; height: auto; overflow-x: hidden; }
-            .container { padding: 76px 16px 32px; min-height: 0; max-width: 100%; }
-            .series-container-wrapper { width: 100%; }
-
-            .header-section { margin: 4px 0 18px; }
-            .header-section h1 { font-size: 36px; letter-spacing: -1px; }
-            .header-section p { font-size: 15px; }
-            .header-left { top: 15px; left: 8px; }
-
-            .model-picker {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 10px;
-                margin: 0 0 20px;
+            html, body { overflow-y: auto !important; height: auto !important; overflow-x: hidden !important; }
+            .container { padding: 80px 10px 40px !important; height: auto !important; max-width: 100% !important; }
+            .series-container-wrapper { overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; width: 100% !important; }
+            
+            /* Horizontal Scroll Grid for Mobile */
+            .series-grid { 
+                display: grid !important;
+                grid-template-rows: repeat(2, 1fr) !important; /* Two rows horizontally scrolling */
+                grid-auto-flow: column !important;
+                grid-auto-columns: 160px !important; /* Slightly narrower cards for mobile */
+                gap: 16px !important;
+                margin: 0 !important;
+                padding: 20px 24px 40px !important;
+                width: 100% !important;
+                overflow-x: auto !important;
+                scroll-snap-type: x mandatory !important;
+                -webkit-overflow-scrolling: touch !important;
             }
-            .model-picker[hidden] { display: none; }
-            .picker-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-            .picker-field label {
+            
+            .series-card { 
+                scroll-snap-align: center !important;
+                margin: 0 !important; /* Reset any margins */
+            }
+            
+            .series-card:first-child {
+                margin-left: 0 !important;
+            }
+            
+            .series-card:last-child { 
+                margin-right: 24px !important; 
+            }
+
+            
+            .header-section { margin-top: 20px !important; margin-bottom: 20px !important; }
+            .header-section h1 { font-size: 24px !important; letter-spacing: -0.5px !important; }
+            .header-section p { font-size: 13px !important; }
+            .header-left { top: 15px !important; left: 10px !important; }
+        }
+
+                /* Component Grid - 3x3 centered layout for guides */
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .component-card {
+            background: var(--apple-card-bg);
+            border-radius: 12px;
+            padding: 0;
+            text-decoration: none;
+            color: var(--apple-text);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-start;
+            text-align: left;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            min-height: 80px;
+            overflow: hidden;
+        }
+
+        .component-card.card-large {
+            grid-column: span 1;
+            min-height: 120px;
+        }
+
+        .component-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+            border-color: rgba(0, 122, 255, 0.3);
+        }
+
+        .component-card-text {
+            flex: 1;
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .component-card-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin: 0 0 4px 0;
+            line-height: 1.3;
+        }
+
+        .component-metadata {
+            font-size: 12px;
+            color: var(--apple-text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .component-metadata-spec {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        .component-icon-svg {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            flex-shrink: 0;
+            border-left: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 0 12px 12px 0;
+        }
+
+        /* Mobile adjustments */
+        @media (max-width: 768px) {
+            .component-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+                padding: 8px 10px;
+            }
+
+            .component-card {
+                min-height: 70px;
+                border-radius: 10px;
+            }
+
+            .component-card.card-large {
+                min-height: 100px;
+            }
+
+            .component-card-text {
+                padding: 8px 10px;
+            }
+
+            .component-card-title {
                 font-size: 13px;
-                font-weight: 600;
-                color: var(--apple-text-secondary);
-                padding-left: 4px;
-            }
-            .picker-field select {
-                -webkit-appearance: none;
-                appearance: none;
-                width: 100%;
-                min-height: 48px;
-                padding: 0 34px 0 14px;
-                font: 500 16px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
-                color: var(--apple-text);
-                background-color: var(--apple-card-bg);
-                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236c6c70' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-                background-repeat: no-repeat;
-                background-position: right 14px center;
-                border: 1px solid var(--glass-border-solid);
-                border-radius: 12px;
-                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-                text-overflow: ellipsis;
-            }
-            html[data-theme="dark"] .picker-field select {
-                background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a1a1a6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-            }
-            .picker-field select:disabled { opacity: 0.55; }
-            .picker-field select:focus-visible { outline: 2px solid var(--pill-ink); outline-offset: 2px; }
-
-            .series-grid {
-                display: flex;
-                flex-direction: column;
-                gap: 12px;
-                width: 100%;
-                margin: 0;
-                padding: 0 0 8px;
-                overflow: visible;
-                scroll-snap-type: none;
             }
 
-            .series-card {
-                flex-direction: row;
-                align-items: center;
-                gap: 14px;
-                padding: 10px;
-                margin: 0;
-                text-align: left;
-                animation-duration: 0.5s;
+            .component-metadata {
+                font-size: 11px;
             }
-            .series-card:last-child { margin-right: 0; }
 
-            .card-image-box {
-                flex: none;
-                width: 88px;
-                height: 88px;
-                margin: 0;
-                border-radius: 12px;
+            .component-icon-svg {
+                width: 60px;
+                height: 60px;
+                border-radius: 0 10px 10px 0;
             }
-            .series-image { border-radius: 12px; }
-            .card-new-badge { top: 6px; left: 6px; padding: 2px 6px; font-size: 11px; border-radius: 8px; }
-
-            .card-info { align-items: flex-start; text-align: left; min-width: 0; flex: 1; }
-            .series-title { font-size: 17px; margin: 0 0 2px; }
-            .model-pills { justify-content: flex-start; margin-left: -2px; }
-            .model-pill { font-size: 13px; }
-            .model-pill span { height: 32px; padding: 0 10px; }
         }
 </style>
 
@@ -532,7 +576,7 @@
   margin-left: 8px;
   padding: 2px 8px;
   border-radius: 9px;
-  background: var(--badge-red, #D70015);
+  background: var(--apple-red, #ff3b30);
   color: #fff;
   font-size: 11px;
   font-weight: 700;
@@ -548,7 +592,7 @@
   top: 50%;
   transform: translateY(-50%);
   font-size: 20px;
-  color: var(--apple-text-secondary);
+  color: var(--apple-text-muted, #8e8e93);
   transition: transform 0.25s ease;
   pointer-events: none;
 }
@@ -558,8 +602,10 @@
 </head>
 <body class="needs-global-nav">
 
+    <div class="bg-glow"></div>
+
     <div class="header-left">
-        <button class="hamburger-btn" id="hamburgerButton" aria-label="Liste des modèles" aria-controls="hamburgerMenu" aria-expanded="false">
+        <button class="hamburger-btn" id="hamburgerButton" aria-label="Menu">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <line x1="3" y1="12" x2="21" y2="12"></line>
                 <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -572,15 +618,15 @@
     <div class="hamburger-menu" id="hamburgerMenu">
         <div class="menu-header">
             <span class="menu-title">Modèles iPhone</span>
-            <button type="button" class="close-menu" id="closeMenu">OK</button>
+            <button class="close-menu" id="closeMenu">OK</button>
         </div>
         <div class="menu-content" id="hamburgerMenuContent">
             
                         <div class="menu-section">
-                <div class="menu-section-title">Derniers modèles</div>
+                <div class="menu-section-title">Latest Models</div>
                                 <div class="dropdown">
                     <div class="dropdown-header">
-                        <span>iPhone Duo <span class="new-badge">Nouveau</span></span>
+                        <span>iPhone Duo <span class="new-badge">New</span></span>
                     </div>
                     <div class="dropdown-content">
                         <div class="dropdown-item-wrapper">
@@ -592,7 +638,7 @@
                 </div>
 <div class="dropdown">
                     <div class="dropdown-header">
-                        <span>iPhone 18 Pro</span>
+                        <span>iPhone 18 Series</span>
                         
                     </div>
                     <div class="dropdown-content">
@@ -612,10 +658,10 @@
                 </div>
             </div>
             <div class="menu-section">
-                <div class="menu-section-title">Récents (2025)</div>
+                <div class="menu-section-title">Recent (2025)</div>
                 <div class="dropdown">
                     <div class="dropdown-header">
-                        <span>iPhone 17</span>
+                        <span>iPhone 17 Series</span>
                         
                     </div>
                     <div class="dropdown-content">
@@ -660,12 +706,11 @@
                         </div>
                     </div>
                 </div>
-            </div>
             <div class="menu-section">
-                <div class="menu-section-title">Modèles précédents</div>
+                <div class="menu-section-title">Previous Models</div>
                 <div class="dropdown">
                     <div class="dropdown-header">
-                        <span>iPhone 16</span>
+                        <span>iPhone 16 Series</span>
                         
                     </div>
                     <div class="dropdown-content">
@@ -693,7 +738,7 @@
                 </div>
                 <div class="dropdown">
                     <div class="dropdown-header">
-                        <span>iPhone 15</span>
+                        <span>iPhone 15 Series</span>
                         
                     </div>
                     <div class="dropdown-content">
@@ -717,7 +762,7 @@
                 </div>
                 <div class="dropdown">
                     <div class="dropdown-header">
-                        <span>iPhone 14</span>
+                        <span>iPhone 14 Series</span>
                         
                     </div>
                     <div class="dropdown-content">
@@ -741,7 +786,7 @@
                 </div>
                 <div class="dropdown">
                     <div class="dropdown-header">
-                        <span>iPhone 13</span>
+                        <span>iPhone 13 Series</span>
                         
                     </div>
                     <div class="dropdown-content">
@@ -754,7 +799,7 @@
                             
                         </a>
                         <a href="guides/iphone_13_mini_screw.html" class="dropdown-item">
-                            <span>iPhone 13 mini</span>
+                            <span>iPhone 13 Mini</span>
                             
                         </a>
                         <a href="guides/iphone_13_screw.html" class="dropdown-item">
@@ -765,7 +810,7 @@
                 </div>
                 <div class="dropdown">
                     <div class="dropdown-header">
-                        <span>iPhone 12</span>
+                        <span>iPhone 12 Series</span>
                         
                     </div>
                     <div class="dropdown-content">
@@ -778,7 +823,7 @@
                             
                         </a>
                         <a href="guides/iphone_12_mini_screw.html" class="dropdown-item">
-                            <span>iPhone 12 mini</span>
+                            <span>iPhone 12 Mini</span>
                             
                         </a>
                         <a href="guides/iphone_12_screw.html" class="dropdown-item">
@@ -789,7 +834,7 @@
                 </div>
                 <div class="dropdown">
                     <div class="dropdown-header">
-                        <span>iPhone 11</span>
+                        <span>iPhone 11 Series</span>
                         
                     </div>
                     <div class="dropdown-content">
@@ -809,23 +854,23 @@
                 </div>
                 <div class="dropdown">
                     <div class="dropdown-header">
-                        <span>iPhone SE</span>
+                        <span>iPhone SE Series</span>
                         
                     </div>
                     <div class="dropdown-content">
                         <a href="guides/iphone_se_3rd_screw.html" class="dropdown-item">
-                            <span>iPhone SE (3e génération)</span>
+                            <span>iPhone SE (3rd gen)</span>
                             
                         </a>
                         <a href="guides/iphone_se_2nd_screw.html" class="dropdown-item">
-                            <span>iPhone SE (2e génération)</span>
+                            <span>iPhone SE (2nd gen)</span>
                             
                         </a>
                     </div>
                 </div>
                 <div class="dropdown">
                     <div class="dropdown-header">
-                        <span>iPhone X, XS et XR</span>
+                        <span>iPhone XS/XR Series</span>
                         
                     </div>
                     <div class="dropdown-content">
@@ -849,7 +894,7 @@
                 </div>
                 <div class="dropdown">
                     <div class="dropdown-header">
-                        <span>iPhone 8</span>
+                        <span>iPhone 8 Series</span>
                         
                     </div>
                     <div class="dropdown-content">
@@ -865,7 +910,7 @@
                 </div>
                 <div class="dropdown">
                     <div class="dropdown-header">
-                        <span>iPhone 7</span>
+                        <span>iPhone 7 Series</span>
                         
                     </div>
                     <div class="dropdown-content">
@@ -881,16 +926,16 @@
                 </div>
                 <div class="dropdown">
                     <div class="dropdown-header">
-                        <span>iPhone 6s</span>
+                        <span>iPhone 6S Series</span>
                         
                     </div>
                     <div class="dropdown-content">
                         <a href="guides/iphone_6s_plus_screw.html" class="dropdown-item">
-                            <span>iPhone 6s Plus</span>
+                            <span>iPhone 6S Plus</span>
                             
                         </a>
                         <a href="guides/iphone_6s_screw.html" class="dropdown-item">
-                            <span>iPhone 6s</span>
+                            <span>iPhone 6S</span>
                             
                         </a>
                     </div>
@@ -899,245 +944,236 @@
         </div>
     </div>
 
+        </div>
+
 <div class="container">
         <header class="header-section">
             <h1>Screw Diagrams</h1>
             <p class="text-secondary">Base de connaissances pour les réparations d'iPhone</p>
         </header>
-
-        <form class="model-picker" id="modelPicker" hidden onsubmit="return false">
-            <div class="picker-field">
-                <label for="pickSerie">Série</label>
-                <select id="pickSerie"><option value="">Choisir…</option></select>
-            </div>
-            <div class="picker-field">
-                <label for="pickModele">Modèle</label>
-                <select id="pickModele" disabled><option value="">Série d’abord</option></select>
-            </div>
-        </form>
         
         <div class="series-container-wrapper">
             <div class="series-grid">
-                <div class="series-card" data-serie="iphone-duo">
+                <div class="series-card">
                     <div class="card-image-box">
-                        <img src="models/iPhone_Duo/iphone_duo_select.jpg" class="series-image" alt="">
-                        <span class="card-new-badge">Nouveau</span>
+                        <img src="models/iPhone_Duo/iphone_duo_select.jpg" class="series-image" alt="iPhone Duo">
+                        <span class="card-new-badge">New</span>
                     </div>
                     <div class="card-info">
                         <h3 class="series-title">iPhone Duo</h3>
                         <div class="model-pills">
-                            <a href="guides/iphone_duo_screw.html" class="model-pill" aria-label="iPhone Duo"><span>DUO</span></a>
+                            <a href="guides/iphone_duo_screw.html" class="model-pill">DUO</a>
                         </div>
                     </div>
                 </div>
 
                 
-                <div class="series-card" data-serie="iphone-18">
+                <div class="series-card">
                     <div class="card-image-box">
-                        <img src="models/iPhone_18_Pro/iphone_18pro_select.jpg" class="series-image" alt="">
+                        <img src="models/iPhone_18_Pro/iphone_18pro_select.jpg" class="series-image" alt="iPhone 18 Pro Series">
                         </div>
                     <div class="card-info">
-                        <h3 class="series-title">iPhone 18 Pro</h3>
+                        <h3 class="series-title">iPhone 18 Series</h3>
                         <div class="model-pills">
-                            <a href="guides/iphone_18_pro_max_screw.html" class="model-pill" aria-label="iPhone 18 Pro Max"><span>MAX</span></a>
-                            <a href="guides/iphone_18_pro_screw.html" class="model-pill" aria-label="iPhone 18 Pro"><span>PRO</span></a>
+                            <a href="guides/iphone_18_pro_max_screw.html" class="model-pill">MAX</a>
+                            <a href="guides/iphone_18_pro_screw.html" class="model-pill">PRO</a>
                         </div>
                     </div>
                 </div>
 
                 <!-- iPhone 17 Series -->
-                <div class="series-card" data-serie="iphone-17">
+                <div class="series-card">
                     <div class="card-image-box">
-                        <img src="models/iPhone_17_Pro_Max/iphone_17pro__t1j902iw6kya_large_2x.webp" class="series-image" alt="">
+                        <img src="models/iPhone_17_Pro_Max/iphone_17pro__t1j902iw6kya_large_2x.webp" class="series-image" alt="iPhone 17 Pro Series">
                     </div>
                     <div class="card-info">
-                        <h3 class="series-title">iPhone 17</h3>
+                        <h3 class="series-title">iPhone 17 Series</h3>
                         <div class="model-pills">
-                            <a href="guides/iphone_17_pro_max_screw.html" class="model-pill" aria-label="iPhone 17 Pro Max"><span>MAX</span></a>
-                            <a href="guides/iphone_17_pro_screw.html" class="model-pill" aria-label="iPhone 17 Pro"><span>PRO</span></a>
-                            <a href="guides/iphone_17_screw.html" class="model-pill" aria-label="iPhone 17"><span>17</span></a>
-                            <a href="guides/iphone_17e_screw.html" class="model-pill" aria-label="iPhone 17e"><span>17E</span></a>
+                            <a href="guides/iphone_17_pro_max_screw.html" class="model-pill">MAX</a>
+                            <a href="guides/iphone_17_pro_screw.html" class="model-pill">PRO</a>
+                            <a href="guides/iphone_17_screw.html" class="model-pill">17</a>
+                            <a href="guides/iphone_17e_screw.html" class="model-pill">17E</a>
                         </div>
                     </div>
                 </div>
 
                 <!-- iPhone Air -->
-                <div class="series-card" data-serie="iphone-air">
+                <div class="series-card">
                     <div class="card-image-box">
-                        <img src="models/iPhone_Air/iphone_air__b5qmgl05ojyq_large_2x.webp" class="series-image" alt="">
+                        <img src="models/iPhone_Air/iphone_air__b5qmgl05ojyq_large_2x.webp" class="series-image" alt="iPhone Air">
                     </div>
                     <div class="card-info">
                         <h3 class="series-title">iPhone Air</h3>
                         <div class="model-pills">
-                            <a href="guides/iphone_air_screw.html" class="model-pill" aria-label="iPhone Air"><span>AIR</span></a>
+                            <a href="guides/iphone_air_screw.html" class="model-pill">AIR</a>
                         </div>
                     </div>
                 </div>
 
                 <!-- iPhone 16 Series -->
-                <div class="series-card" data-serie="iphone-16">
+                <div class="series-card">
                     <div class="card-image-box">
-                        <img src="models/iPhone_16/iphone_16__b6tkv86m2gc2_large_2x.webp" class="series-image" alt="">
+                        <img src="models/iPhone_16/iphone_16__b6tkv86m2gc2_large_2x.webp" class="series-image" alt="iPhone 16 Series">
                     </div>
                     <div class="card-info">
-                        <h3 class="series-title">iPhone 16</h3>
+                        <h3 class="series-title">iPhone 16 Series</h3>
                         <div class="model-pills">
-                            <a href="guides/iphone_16_pro_max_screw.html" class="model-pill" aria-label="iPhone 16 Pro Max"><span>MAX</span></a>
-                            <a href="guides/iphone_16_pro_screw.html" class="model-pill" aria-label="iPhone 16 Pro"><span>PRO</span></a>
-                            <a href="guides/iphone_16_plus_screw.html" class="model-pill" aria-label="iPhone 16 Plus"><span>PLUS</span></a>
-                            <a href="guides/iphone_16_screw.html" class="model-pill" aria-label="iPhone 16"><span>16</span></a>
-                            <a href="guides/iphone_16e_screw.html" class="model-pill" aria-label="iPhone 16e"><span>16E</span></a>
+                            <a href="guides/iphone_16_pro_max_screw.html" class="model-pill">MAX</a>
+                            <a href="guides/iphone_16_pro_screw.html" class="model-pill">PRO</a>
+                            <a href="guides/iphone_16_plus_screw.html" class="model-pill">PLUS</a>
+                            <a href="guides/iphone_16_screw.html" class="model-pill">16</a>
+                            <a href="guides/iphone_16e_screw.html" class="model-pill">16E</a>
                         </div>
                     </div>
                 </div>
 
                 <!-- iPhone 15 Series -->
-                <div class="series-card" data-serie="iphone-15">
+                <div class="series-card">
                     <div class="card-image-box">
-                        <img src="models/iPhone_15_Pro_Max/iPhone_15_Series.webp" class="series-image" alt="">
+                        <img src="models/iPhone_15_Pro_Max/iPhone_15_Series.webp" class="series-image" alt="iPhone 15 Series">
                     </div>
                     <div class="card-info">
-                        <h3 class="series-title">iPhone 15</h3>
+                        <h3 class="series-title">iPhone 15 Series</h3>
                         <div class="model-pills">
-                            <a href="guides/iphone_15_pro_max_screw.html" class="model-pill" aria-label="iPhone 15 Pro Max"><span>MAX</span></a>
-                            <a href="guides/iphone_15_pro_screw.html" class="model-pill" aria-label="iPhone 15 Pro"><span>PRO</span></a>
-                            <a href="guides/iphone_15_plus_screw.html" class="model-pill" aria-label="iPhone 15 Plus"><span>PLUS</span></a>
-                            <a href="guides/iphone_15_screw.html" class="model-pill" aria-label="iPhone 15"><span>15</span></a>
+                            <a href="guides/iphone_15_pro_max_screw.html" class="model-pill">MAX</a>
+                            <a href="guides/iphone_15_pro_screw.html" class="model-pill">PRO</a>
+                            <a href="guides/iphone_15_plus_screw.html" class="model-pill">PLUS</a>
+                            <a href="guides/iphone_15_screw.html" class="model-pill">15</a>
                         </div>
                     </div>
                 </div>
 
                 <!-- iPhone 14 Series -->
-                <div class="series-card" data-serie="iphone-14">
+                <div class="series-card">
                     <div class="card-image-box">
-                        <img src="models/iPhone_14_Pro_Max/iPhone_14_Series.webp" class="series-image" alt="">
+                        <img src="models/iPhone_14_Pro_Max/iPhone_14_Series.webp" class="series-image" alt="iPhone 14 Series">
                     </div>
                     <div class="card-info">
-                        <h3 class="series-title">iPhone 14</h3>
+                        <h3 class="series-title">iPhone 14 Series</h3>
                         <div class="model-pills">
-                            <a href="guides/iphone_14_pro_max_screw.html" class="model-pill" aria-label="iPhone 14 Pro Max"><span>MAX</span></a>
-                            <a href="guides/iphone_14_pro_screw.html" class="model-pill" aria-label="iPhone 14 Pro"><span>PRO</span></a>
-                            <a href="guides/iphone_14_plus_screw.html" class="model-pill" aria-label="iPhone 14 Plus"><span>PLUS</span></a>
-                            <a href="guides/iphone_14_screw.html" class="model-pill" aria-label="iPhone 14"><span>14</span></a>
+                            <a href="guides/iphone_14_pro_max_screw.html" class="model-pill">MAX</a>
+                            <a href="guides/iphone_14_pro_screw.html" class="model-pill">PRO</a>
+                            <a href="guides/iphone_14_plus_screw.html" class="model-pill">PLUS</a>
+                            <a href="guides/iphone_14_screw.html" class="model-pill">14</a>
                         </div>
                     </div>
                 </div>
 
                 <!-- iPhone 13 Series -->
-                <div class="series-card" data-serie="iphone-13">
+                <div class="series-card">
                     <div class="card-image-box">
-                        <img src="models/iPhone_13_Pro_Max/iPhone_13_Series.webp" class="series-image" alt="">
+                        <img src="models/iPhone_13_Pro_Max/iPhone_13_Series.webp" class="series-image" alt="iPhone 13 Series">
                     </div>
                     <div class="card-info">
-                        <h3 class="series-title">iPhone 13</h3>
+                        <h3 class="series-title">iPhone 13 Series</h3>
                         <div class="model-pills">
-                            <a href="guides/iphone_13_pro_max_screw.html" class="model-pill" aria-label="iPhone 13 Pro Max"><span>MAX</span></a>
-                            <a href="guides/iphone_13_pro_screw.html" class="model-pill" aria-label="iPhone 13 Pro"><span>PRO</span></a>
-                            <a href="guides/iphone_13_mini_screw.html" class="model-pill" aria-label="iPhone 13 mini"><span>MINI</span></a>
-                            <a href="guides/iphone_13_screw.html" class="model-pill" aria-label="iPhone 13"><span>13</span></a>
+                            <a href="guides/iphone_13_pro_max_screw.html" class="model-pill">MAX</a>
+                            <a href="guides/iphone_13_pro_screw.html" class="model-pill">PRO</a>
+                            <a href="guides/iphone_13_mini_screw.html" class="model-pill">MINI</a>
+                            <a href="guides/iphone_13_screw.html" class="model-pill">13</a>
                         </div>
                     </div>
                 </div>
 
                 <!-- iPhone 12 Series -->
-                <div class="series-card" data-serie="iphone-12">
+                <div class="series-card">
                     <div class="card-image-box">
-                        <img src="models/iPhone_12_Pro_Max/iPhone_12_Series.webp" class="series-image" alt="">
+                        <img src="models/iPhone_12_Pro_Max/iPhone_12_Series.webp" class="series-image" alt="iPhone 12 Series">
                     </div>
                     <div class="card-info">
-                        <h3 class="series-title">iPhone 12</h3>
+                        <h3 class="series-title">iPhone 12 Series</h3>
                         <div class="model-pills">
-                            <a href="guides/iphone_12_pro_max_screw.html" class="model-pill" aria-label="iPhone 12 Pro Max"><span>MAX</span></a>
-                            <a href="guides/iphone_12_pro_screw.html" class="model-pill" aria-label="iPhone 12 Pro"><span>PRO</span></a>
-                            <a href="guides/iphone_12_mini_screw.html" class="model-pill" aria-label="iPhone 12 mini"><span>MINI</span></a>
-                            <a href="guides/iphone_12_screw.html" class="model-pill" aria-label="iPhone 12"><span>12</span></a>
+                            <a href="guides/iphone_12_pro_max_screw.html" class="model-pill">MAX</a>
+                            <a href="guides/iphone_12_pro_screw.html" class="model-pill">PRO</a>
+                            <a href="guides/iphone_12_mini_screw.html" class="model-pill">MINI</a>
+                            <a href="guides/iphone_12_screw.html" class="model-pill">12</a>
                         </div>
                     </div>
                 </div>
 
                 <!-- iPhone SE Series -->
-                <div class="series-card" data-serie="iphone-se">
+                <div class="series-card">
                     <div class="card-image-box">
-                        <img src="models/iPhone_SE_3/iPhone_SE_Series.webp" class="series-image" alt="">
+                        <img src="models/iPhone_SE_3/iPhone_SE_Series.webp" class="series-image" alt="iPhone SE Series">
                     </div>
                     <div class="card-info">
-                        <h3 class="series-title">iPhone SE</h3>
+                        <h3 class="series-title">iPhone SE Series</h3>
                         <div class="model-pills">
-                            <a href="guides/iphone_se_3rd_screw.html" class="model-pill" aria-label="iPhone SE (3e génération)"><span>3e gén.</span></a>
-                            <a href="guides/iphone_se_2nd_screw.html" class="model-pill" aria-label="iPhone SE (2e génération)"><span>2e gén.</span></a>
+                            <a href="guides/iphone_se_3rd_screw.html" class="model-pill">GEN3</a>
+                            <a href="guides/iphone_se_2nd_screw.html" class="model-pill">GEN2</a>
                         </div>
                     </div>
                 </div>
                 
                 <!-- iPhone 11 Series -->
-                <div class="series-card" data-serie="iphone-11">
+                <div class="series-card">
                     <div class="card-image-box">
-                        <img src="models/iPhone_11_Pro_Max/iPhone_11_Series.webp" class="series-image" alt="">
+                        <img src="models/iPhone_11_Pro_Max/iPhone_11_Series.webp" class="series-image" alt="iPhone 11 Series">
                     </div>
                     <div class="card-info">
-                        <h3 class="series-title">iPhone 11</h3>
+                        <h3 class="series-title">iPhone 11 Series</h3>
                         <div class="model-pills">
-                            <a href="guides/iphone_11_pro_max_screw.html" class="model-pill" aria-label="iPhone 11 Pro Max"><span>MAX</span></a>
-                            <a href="guides/iphone_11_pro_screw.html" class="model-pill" aria-label="iPhone 11 Pro"><span>PRO</span></a>
-                            <a href="guides/iphone_11_screw.html" class="model-pill" aria-label="iPhone 11"><span>11</span></a>
+                            <a href="guides/iphone_11_pro_max_screw.html" class="model-pill">MAX</a>
+                            <a href="guides/iphone_11_pro_screw.html" class="model-pill">PRO</a>
+                            <a href="guides/iphone_11_screw.html" class="model-pill">11</a>
                         </div>
                     </div>
                 </div>
 
                 <!-- iPhone X/XS Series -->
-                <div class="series-card" data-serie="iphone-x">
+                <div class="series-card">
                     <div class="card-image-box">
-                        <img src="models/iPhone_X/iPhone_X_Series.webp" class="series-image" alt="">
+                        <img src="models/iPhone_X/iPhone_X_Series.webp" class="series-image" alt="iPhone X/XS Series">
                     </div>
                     <div class="card-info">
-                        <h3 class="series-title">iPhone X, XS et XR</h3>
+                        <h3 class="series-title">iPhone X Series</h3>
                         <div class="model-pills">
-                            <a href="guides/iphone_xs_max_screw.html" class="model-pill" aria-label="iPhone XS Max"><span>MAX</span></a>
-                            <a href="guides/iphone_xs_screw.html" class="model-pill" aria-label="iPhone XS"><span>XS</span></a>
-                            <a href="guides/iphone_xr_screw.html" class="model-pill" aria-label="iPhone XR"><span>XR</span></a>
-                            <a href="guides/iphone_x_screw.html" class="model-pill" aria-label="iPhone X"><span>X</span></a>
+                            <a href="guides/iphone_xs_max_screw.html" class="model-pill">MAX</a>
+                            <a href="guides/iphone_xs_screw.html" class="model-pill">XS</a>
+                            <a href="guides/iphone_xr_screw.html" class="model-pill">XR</a>
+                            <a href="guides/iphone_x_screw.html" class="model-pill">X</a>
                         </div>
                     </div>
                 </div>
 
                 <!-- iPhone 8 Series -->
-                <div class="series-card" data-serie="iphone-8">
+                <div class="series-card">
                     <div class="card-image-box">
-                        <img src="models/iPhone_8_Plus/iPhone_8_Series.webp" class="series-image" alt="">
+                        <img src="models/iPhone_8_Plus/iPhone_8_Series.webp" class="series-image" alt="iPhone 8 Series">
                     </div>
                     <div class="card-info">
-                        <h3 class="series-title">iPhone 8</h3>
+                        <h3 class="series-title">iPhone 8 Series</h3>
                         <div class="model-pills">
-                            <a href="guides/iphone_8_plus_screw.html" class="model-pill" aria-label="iPhone 8 Plus"><span>PLUS</span></a>
-                            <a href="guides/iphone_8_screw.html" class="model-pill" aria-label="iPhone 8"><span>8</span></a>
+                            <a href="guides/iphone_8_plus_screw.html" class="model-pill">PLUS</a>
+                            <a href="guides/iphone_8_screw.html" class="model-pill">8</a>
                         </div>
                     </div>
                 </div>
 
                 <!-- iPhone 7 Series -->
-                <div class="series-card" data-serie="iphone-7">
+                <div class="series-card">
                     <div class="card-image-box">
-                        <img src="models/iPhone_7_Plus/iPhone_7_Series.webp" class="series-image" alt="">
+                        <img src="models/iPhone_7_Plus/iPhone_7_Series.webp" class="series-image" alt="iPhone 7 Series">
                     </div>
                     <div class="card-info">
-                        <h3 class="series-title">iPhone 7</h3>
+                        <h3 class="series-title">iPhone 7 Series</h3>
                         <div class="model-pills">
-                            <a href="guides/iphone_7_plus_screw.html" class="model-pill" aria-label="iPhone 7 Plus"><span>PLUS</span></a>
-                            <a href="guides/iphone_7_screw.html" class="model-pill" aria-label="iPhone 7"><span>7</span></a>
+                            <a href="guides/iphone_7_plus_screw.html" class="model-pill">PLUS</a>
+                            <a href="guides/iphone_7_screw.html" class="model-pill">7</a>
                         </div>
                     </div>
                 </div>
 
                 <!-- iPhone 6S Series -->
-                <div class="series-card" data-serie="iphone-6s">
+                <div class="series-card">
                     <div class="card-image-box">
-                        <img src="models/iPhone_6s_Plus/iPhone_6s_Series.webp" class="series-image" alt="">
+                        <img src="models/iPhone_6s_Plus/iPhone_6s_Series.webp" class="series-image" alt="iPhone 6S Series">
                     </div>
                     <div class="card-info">
-                        <h3 class="series-title">iPhone 6s</h3>
+                        <h3 class="series-title">iPhone 6 Series</h3>
                         <div class="model-pills">
-                            <a href="guides/iphone_6s_plus_screw.html" class="model-pill" aria-label="iPhone 6s Plus"><span>PLUS</span></a>
-                            <a href="guides/iphone_6s_screw.html" class="model-pill" aria-label="iPhone 6s"><span>6S</span></a>
+                            <a href="guides/iphone_6s_plus_screw.html" class="model-pill">PLUS</a>
+                            <a href="guides/iphone_6s_screw.html" class="model-pill">6S</a>
                         </div>
                     </div>
                 </div>
@@ -1148,8 +1184,8 @@
     </div>
 
     <!-- The shared JS script injecting global nav and handling theme toggle -->
-    <script src="../assets/js/shared-app.js?v=202611281200"></script>
-    <script src="js/index_logic.js?v=202611281200"></script>
+    <script src="../assets/js/shared-app.js?v=202610031230"></script>
+    <script src="js/index_logic.js?v=202609261656"></script>
     <script src="js/offline.js?v=202611231215"></script>
 </body>
 </html>
