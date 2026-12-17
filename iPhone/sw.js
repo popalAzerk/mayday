@@ -1,8 +1,13 @@
 /* Screw Diagrams — service worker du mode hors ligne.
-   Réseau d'abord (contenu toujours frais quand on est connecté), copie locale si le réseau
-   ne répond pas en 4 s ou s'il est coupé. Les fichiers sont téléchargés par js/offline.js. */
+   Pages HTML : réseau d’abord (contenu toujours frais), copie locale si le réseau
+   ne répond pas en 4 s ou s’il est coupé.
+   Assets du pack (css, js, images, fonts, json) : copie locale d’abord (réponse
+   instantanée) + rafraîchissement en arrière-plan. Les clés excluent ?v= : à chaque
+   version nouvelle, la copie locale est remplacée dès la revalidation finie.
+   Les fichiers sont téléchargés par js/offline.js. */
 const CACHE = 'mayday-screw-offline';
 const DELAI = 4000;
+const STATIQUE = /\.(css|js|png|svg|webp|jpe?g|gif|woff2?|ttf|json)$/i;
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
@@ -23,21 +28,30 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const u = new URL(req.url);
   if (u.origin !== self.location.origin) return;           // photos Apple : réseau seul
+  const cleReq = cle(req.url);
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const local = await cache.match(cle(req.url));
-    if (!local) return fetch(req);                          // hors du pack : comportement normal
-    const reseau = fetch(req).then(async (r) => {
-      if (r.ok && r.status === 200 && !r.redirected) cache.put(cle(req.url), r.clone()).catch(() => {});
+    const local = await cache.match(cleReq);
+
+    const refresh = fetch(req).then(async (r) => {
+      if (r.ok && r.status === 200 && !r.redirected) cache.put(cleReq, r.clone()).catch(() => {});
       return r;
-    });
+    }).catch(() => null);
+
+    if (local && STATIQUE.test(u.pathname)) {
+      refresh;                                              // revalidation silencieuse en arrière-plan
+      return local;                                         // réponse instantanée
+    }
+
     const minuterie = new Promise((ok) => setTimeout(() => ok(null), DELAI));
     try {
-      const r = await Promise.race([reseau, minuterie]);
+      const r = await Promise.race([refresh, minuterie]);
       if (r && (r.ok || r.status === 401 || r.type === 'opaqueredirect')) return r;
-      return local;                                         // réseau lent ou en erreur : copie locale
+      if (local) return local;                              // réseau lent ou en erreur : copie locale
+      return fetch(req);                                    // pas de copie locale : comportement normal
     } catch (_) {
-      return local;                                         // hors ligne
+      if (local) return local;                              // hors ligne
+      return fetch(req);
     }
   })());
 });
