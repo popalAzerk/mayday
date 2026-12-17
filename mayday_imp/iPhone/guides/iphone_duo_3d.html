@@ -99,13 +99,7 @@ table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:ta
     overflow: hidden;
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
 }
-.notes-modal-content{
-        width: 520px;
-        max-width: 95vw;
-        max-height: fit-content;
-        border-radius: 28px;
-        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
-    }
+
 /* ---- Header ---- */ .notes-modal-header{
     display: flex;
     align-items: center;
@@ -376,6 +370,18 @@ table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:ta
 }
 :root{--bg-secondary:#FFFFFF}
 [data-theme="dark"]{--bg-secondary:#1C1C1E}
+/* --- Responsivité du modal notes (desktop : carte plus large, grille plus dense) --- */
+@media (min-width: 640px){
+  .notes-modal-content{ max-width:none; width:min(640px, 92vw); max-height:min(85vh, 640px); }
+  .notes-grid{ grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .notes-modal-body{ padding: 18px 22px 26px; }
+}
+@media (min-width: 1100px){
+  .notes-modal-content{ width:min(840px, 90vw); max-height:min(85vh, 700px); }
+  .notes-grid{ grid-template-columns: repeat(8, 1fr); }
+  .notes-card{ min-height: 120px; }
+  .notes-card-icon{ width: 52px; height: 52px; }
+}
 
 </style>
 <section id="kit" aria-live="polite"></section><div id="steps"></div>
