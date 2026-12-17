@@ -20,7 +20,7 @@ button{font:inherit;color:inherit;cursor:pointer}a{color:inherit;text-underline-
 </style></head><body class="needs-global-nav">
 <style>
 main{display:grid;grid-template-columns:minmax(0,470px) minmax(0,1fr)}
-#stage{position:sticky;top:0;height:calc(100vh - 64px);height:calc(100svh - 64px - env(safe-area-inset-bottom,0px));grid-column:1/-1;grid-row:1;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage{position:sticky;top:76px;height:calc(100vh - 148px);height:calc(100svh - 148px - env(safe-area-inset-bottom,0px));grid-column:1/-1;grid-row:1;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 #stage:active{cursor:grabbing}
 #stage canvas,#ov{position:absolute;inset:0;width:100%;height:100%;display:block}#ov{pointer-events:none}
 #load{position:absolute;inset:auto 24px 50% 24px;text-align:center;font-weight:600}
@@ -68,7 +68,7 @@ table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:ta
 #tray{position:absolute;right:16px;top:68px;background:var(--card);border-radius:12px;padding:12px;display:grid;grid-template-columns:18px repeat(6,24px);gap:4px;font-size:13px;font-weight:600;text-align:center;align-items:center}
 #tray[hidden]{display:none}#tray svg,#tray u{width:24px;height:24px;display:block}#tray u{border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--rule)}
 #end{background:var(--card);border-radius:14px;padding:22px;margin:40px 0 110px}#end h2{font-size:28px;margin-bottom:8px}#end p{margin:8px 0}
-@media(max-width:899px){main{display:block}#stage{height:44vh;height:44svh;background:var(--mat);z-index:3}#col{padding:0 16px}#intro{padding-top:20px}#kit{scroll-margin-top:46svh}.step{min-height:70vh;min-height:70svh;justify-content:flex-start;padding:14px 0}.step>div,#kit,#end{padding:18px}.step h2{font-size:25px}.phase{padding-top:36px}#trayb{top:10px;right:10px}#tray{top:58px;right:10px;grid-template-columns:14px repeat(6,17px);gap:2px 4px;padding:8px;font-size:13px;line-height:1}#tray svg,#tray u{width:17px;height:17px}}
+@media(max-width:899px){main{display:block}#stage{top:70px;height:44vh;height:44svh;background:var(--mat);z-index:3}#col{padding:0 16px}#intro{padding-top:20px}#kit{scroll-margin-top:46svh}.step{min-height:70vh;min-height:70svh;justify-content:flex-start;padding:14px 0}.step>div,#kit,#end{padding:18px}.step h2{font-size:25px}.phase{padding-top:36px}#trayb{top:10px;right:10px}#tray{top:58px;right:10px;grid-template-columns:14px repeat(6,17px);gap:2px 4px;padding:8px;font-size:13px;line-height:1}#tray svg,#tray u{width:17px;height:17px}}
 @media(max-width:899px) and (max-height:760px){#tray{grid-template-columns:repeat(14,17px);justify-content:center;left:10px}#tray .h{display:none}}
 </style>
 <section id="kit" aria-live="polite"></section><div id="steps"></div>
@@ -330,7 +330,7 @@ function tick(now){requestAnimationFrame(tick);const dt=Math.min((now-prevT)/100
  const k=i+'|'+x.toFixed(3);if(k!==lastK){lastK=k;dirty=1}if(!dirty)return;
  const sm=calm?1:1-Math.exp(-dt*7),f=i>=0?focus(i):null,asp=($('stage').clientWidth-OFF)/$('stage').clientHeight,tn=Math.tan(13*Math.PI/180);let mv=0;
  heroV+=((i<0?1:0)-heroV)*sm;if(Math.abs((i<0?1:0)-heroV)>.002)mv=1;
- const fit=(w,h)=>Math.max(h/2/tn,w/2/tn/asp)*1.12;
+ const fit=(w,h)=>Math.max(h/2/tn,w/2/tn/asp)*1.32;
  if(f){want.t=f.c;want.d=fit(f.w,f.h);want.yaw=f.under?Math.PI*.96:.1;want.pit=f.under?.35:.42}else{want.t=[0,2,20];want.d=fit(205,178);want.yaw=.42;want.pit=.85}
  for(const q of['yaw','pit','d']){const e=want[q]-ctrl[q];ctrl[q]+=e*sm;if(Math.abs(e)>(q==='d'?.2:.002))mv=1}
  ctrl.t=ctrl.t.map((v,j)=>{const e=want.t[j]-v;if(Math.abs(e)>.05)mv=1;return v+e*sm});
