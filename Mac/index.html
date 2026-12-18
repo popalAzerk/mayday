@@ -7,9 +7,9 @@
     <script>(function(){try{var t=localStorage.getItem('apple-hub-theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
     <link rel="stylesheet" href="./assets/css/fontawesome.min.css" />
     <!-- Shared Master Theme CSS (for dark mode + basic vars if needed) -->
-    <link rel="stylesheet" href="../assets/css/shared-theme.css?v=202609241259">
+    <link rel="stylesheet" href="../assets/css/shared-theme.css?v=202612181300">
     <!-- Local specific Dashboard styles -->
-    <link rel="stylesheet" href="./css/styles.css?v=202610251620">
+    <link rel="stylesheet" href="./css/styles.css?v=202612181300">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛠️</text></svg>">
 
 
@@ -41,6 +41,10 @@
 .mode-btn.active {
   background: var(--apple-blue, #007aff);
   color: #fff;
+}
+.mode-btn:focus-visible { outline: 3px solid var(--apple-blue, #007aff); outline-offset: 2px; }
+@media (pointer: coarse) {
+  .mode-btn { min-height: 44px; padding: 6px 16px; font-size: 13px; }
 }
 /* Mode Genius: pas de planning ni d'occupation */
 body.mode-genius #planning-panel,
@@ -125,7 +129,7 @@ body.mode-genius .dashboard-wrapper {
             <div class="panel-header">
                 <div class="search-container">
                     <i class="fa-solid fa-search"></i>
-                    <input id="search-input" class="input-field" type="text" placeholder="Rechercher (Cmd+F)..." oninput="handleSearch(this.value)" />
+                    <input id="search-input" class="input-field" type="text" aria-label="Rechercher un Mac" placeholder="Rechercher (Cmd+F)..." oninput="handleSearch(this.value)" />
                 </div>
                 <div id="back-button-container" class="hidden" style="margin-top: 12px;">
                     <button id="back-button" onclick="goBack()" class="btn">
@@ -193,19 +197,24 @@ body.mode-genius .dashboard-wrapper {
                 <h3 style="margin:0;">Planning</h3>
                 <span id="repair-count" style="background: var(--apple-blue); color: white; border-radius: 12px; padding: 2px 8px; font-size: 12px;">0</span>
                 <div style="display: flex; align-items: center; gap: 6px; margin-left: auto;">
-                    <button onclick="openModal('dashboard-modal')" class="btn btn-icon" title="Dashboard">
+                    <button onclick="openModal('dashboard-modal')" class="btn btn-icon" title="Dashboard" aria-label="Paramètres du planning">
                         <i class="fa-solid fa-chart-pie"></i>
                     </button>
-                    <button onclick="openHistoryModal()" class="btn btn-icon" title="Historique 7 jours">
+                    <button onclick="openHistoryModal()" class="btn btn-icon" title="Historique 7 jours" aria-label="Historique 7 jours">
                         <i class="fa-solid fa-clock-rotate-left"></i>
                     </button>
-                    <button onclick="saveSchedule()" class="btn btn-icon btn-primary" title="Cmd+S pour Sauvegarder">
+                    <button onclick="saveSchedule()" class="btn btn-icon btn-primary" title="Cmd+S pour Sauvegarder" aria-label="Sauvegarder le planning">
                         <i class="fa-solid fa-save"></i>
                     </button>
-                    <button onclick="resetCurrentSelection()" class="btn btn-icon" title="Reset">
+                    <button onclick="resetCurrentSelection()" class="btn btn-icon" title="Reset" aria-label="Revenir à l'accueil">
                         <i class="fa-solid fa-house"></i>
                     </button>
                 </div>
+            </div>
+            <div id="sync-status" class="sync-status" role="status" hidden>
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                <p class="sync-msg">Synchronisation serveur indisponible : le planning est enregistré sur cet appareil uniquement.</p>
+                <button type="button" class="btn sync-retry" onclick="retrySync(this)">Réessayer</button>
             </div>
             <div id="scheduled-repairs-container" class="panel-body" style="background: rgba(120, 120, 120, 0.02)">
             </div>
@@ -281,16 +290,16 @@ body.mode-genius .dashboard-wrapper {
 
     <!-- Scripts -->
     <!-- Shared App injects Global Nav and manages Dark Mode -->
-    <script src="../assets/js/shared-app.js?v=202609240526"></script>
+    <script src="../assets/js/shared-app.js?v=202612181300"></script>
     <script src="./js/config.js?v=202609240526"></script>
-    <script src="./js/mac-guide-pages.js?v=202609240550"
-<script src="./js/mac-guides.js?v=202609240526"></script>
+    <script src="./js/mac-guide-pages.js?v=202609240550"></script>
+    <script src="./js/mac-guides.js?v=202609240526"></script>
     <script src="./js/diagnostics-data.js?v=202609240526"></script>
     <script src="./data/mac-data-raw.js?v=202609240526"></script>
     <script src="./js/part-diagnostics.js?v=202609240526"></script>
-    <script src="./js/state.js?v=202609240526"></script>
-    <script src="./js/render.js?v=202609240526"></script>
+    <script src="./js/state.js?v=202611280722"></script>
+    <script src="./js/render.js?v=202611280722"></script>
     <script src="./js/handlers.js?v=202609241141"></script>
-    <script src="./js/app.js?v=202610251945"></script>
+    <script src="./js/app.js?v=202612181300"></script>
 </body>
 </html>

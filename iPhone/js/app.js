@@ -12,8 +12,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Synchronize local data from injected window properties
     images = window.injectedImages || [];
     imageTitles = window.injectedTitles || [];
+    // Boutons de pièce du schéma : la clé technique anglaise (celle de
+    // selectRepairPart) passe dans data-key ; le libellé visible et le nom lu par
+    // VoiceOver suivent la langue des cartes (français par défaut).
+    initBoutonsPieces();
     repairParts = Array.from(document.querySelectorAll('.repair-btn'))
-        .map(b => b.getAttribute('aria-label')).filter(Boolean);
+        .map(b => b.dataset.key || b.getAttribute('aria-label')).filter(Boolean);
     
     repairToggleBtn = document.getElementById('repair-toggle-btn');
     repairRow = document.getElementById('repairRow');
@@ -152,40 +156,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const notesModal = document.getElementById('notesModal');
     const closeNotesBtn = document.getElementById('closeNotesModal');
     if (closeNotesBtn && notesModal) {
-        closeNotesBtn.addEventListener('click', () => {
-            notesModal.classList.remove('active');
-        });
+        closeNotesBtn.addEventListener('click', closeNotesModal);
     }
 
-    // Hamburger Menu Handlers
+    // Menu des modèles : fermé = inerte (ni tabulable ni lu par VoiceOver)
     const hamburgerButton = document.getElementById('hamburgerButton');
     const hamburgerMenu = document.getElementById('hamburgerMenu');
     const menuOverlay = document.getElementById('menuOverlay');
     const closeMenuButton = document.getElementById('closeMenu');
 
+    if (hamburgerMenu) definirMenuModeles(hamburgerMenu.classList.contains('open'), false);
     if (hamburgerButton && hamburgerMenu) {
-        hamburgerButton.addEventListener('click', () => {
-            hamburgerMenu.classList.add('open');
-            if (menuOverlay) menuOverlay.classList.add('open');
-            document.body.classList.add('menu-open');
-        });
+        hamburgerButton.addEventListener('click', () => definirMenuModeles(true, true));
     }
-
     if (closeMenuButton) {
-        closeMenuButton.addEventListener('click', () => {
-            if (hamburgerMenu) hamburgerMenu.classList.remove('open');
-            if (menuOverlay) menuOverlay.classList.remove('open');
-            document.body.classList.remove('menu-open');
-        });
+        closeMenuButton.addEventListener('click', () => definirMenuModeles(false, true));
+    }
+    if (menuOverlay) {
+        menuOverlay.addEventListener('click', () => definirMenuModeles(false, true));
     }
 
-    if (menuOverlay) {
-        menuOverlay.addEventListener('click', () => {
-            if (hamburgerMenu) hamburgerMenu.classList.remove('open');
-            menuOverlay.classList.remove('open');
-            document.body.classList.remove('menu-open');
-        });
-    }
+    initAccessibiliteEntete();
 
     // Language button initial state - sync UI with currentLanguage
     setLanguage(currentLanguage);
@@ -227,17 +218,23 @@ let activePrereqPart = null;
 
 function showPrereqPopover(prereqs, event) {
     if (event) event.stopPropagation();
-    const popover = document.getElementById('prereq-container');
+    // Le badge « N Prérequis » de la vue Guide a sa propre bulle (#prereq-popover,
+    // hors du schéma masqué en vue Guide) ; repli sur l'encart du schéma.
+    const depuisGuide = !!(event && event.target && event.target.closest && event.target.closest('#guidePrereqBadge'));
+    const popover = (depuisGuide && document.getElementById('prereq-popover')) || document.getElementById('prereq-container');
     if (!popover) return;
 
     // Use absolute positioning for the guide popover
-    if (event && event.target && event.target.id === 'guidePrereqBadge') {
-        const rect = event.target.getBoundingClientRect();
-        popover.style.display = 'block';
+    if (depuisGuide) {
+        const rect = event.target.closest('#guidePrereqBadge').getBoundingClientRect();
+        const largeur = Math.min(240, window.innerWidth - 16);
+        popover.style.display = 'flex';
         popover.style.position = 'fixed';
-        popover.style.left = (rect.left - 100) + 'px';
+        popover.style.transform = 'none';
+        popover.style.left = Math.max(8, Math.min(rect.left - 100, window.innerWidth - largeur - 8)) + 'px';
         popover.style.top = (rect.bottom + 10) + 'px';
-        popover.style.width = '240px';
+        popover.style.bottom = 'auto';
+        popover.style.width = largeur + 'px';
     } else {
         popover.style.display = 'flex';
         popover.style.position = 'absolute';
@@ -245,7 +242,7 @@ function showPrereqPopover(prereqs, event) {
 
     let html = '<div class="prereq-title">Prérequis</div>';
     prereqs.forEach(req => {
-        html += `<span class="prereq-message">${req}</span>`;
+        html += puceComposant(req);
     });
     popover.innerHTML = html;
 }
@@ -314,7 +311,7 @@ function selectRepairPart(partName) {
     } else {
         let html = '<div class="prereq-title">Prérequis (Retirer d\'abord)</div> ';
         reqs.forEach(req => {
-            html += `<span class="prereq-message">${req}</span>`;
+            html += puceComposant(req);
         });
         if (partInfo.note) {
             html += `<div style="width: 100%; height: 8px;"></div><div class="prereq-title">Note</div><span class="prereq-message" style="font-weight: 400; font-size: 13px; color: #555;">${partInfo.note}</span>`;
@@ -623,7 +620,9 @@ function setLanguage(lang, event) {
     
     // Update button states
     document.querySelectorAll('.lang-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.id === (lang === 'en' ? 'langBtnEn' : 'langBtnFr'));
+        const actif = btn.id === (lang === 'en' ? 'langBtnEn' : 'langBtnFr');
+        btn.classList.toggle('active', actif);
+        btn.setAttribute('aria-pressed', String(actif));
     });
     
     // Update modal title
@@ -748,18 +747,31 @@ const closeNotesModalBtn = document.getElementById('closeNotesModal');
 const notesGrid = document.getElementById('notesGrid');
 const copyToast = document.getElementById('copyToast');
 
+let notesElementOrigine = null;
+
 function openNotesModal() {
     if (notesModal) {
+        notesElementOrigine = document.activeElement;
         notesModal.classList.add('active');
         document.body.style.overflow = 'hidden';
         generateNotesCards();
+        // Focus dans la fenêtre (bouton Fermer) : VoiceOver et le clavier y entrent
+        const fermer = document.getElementById('closeNotesModal');
+        const dialogue = notesModal.querySelector('[role="dialog"]') || notesModal;
+        setTimeout(() => { (fermer || dialogue).focus({ preventScroll: true }); }, 0);
     }
 }
 
 function closeNotesModal() {
     if (notesModal) {
+        const etaitOuverte = notesModal.classList.contains('active');
         notesModal.classList.remove('active');
         document.body.style.overflow = '';
+        // Rendre le focus à l'élément qui a ouvert la fenêtre
+        if (etaitOuverte && notesElementOrigine && typeof notesElementOrigine.focus === 'function' && document.contains(notesElementOrigine)) {
+            notesElementOrigine.focus({ preventScroll: true });
+        }
+        notesElementOrigine = null;
     }
 }
 
@@ -853,7 +865,33 @@ function generateNotesCards() {
         const iconPath = componentIcons[componentName] || getSquareIconPath('enclosure.svg');
         const displayLabel = labelPour(componentName);
         card.innerHTML = `<img src="${iconPath}" alt="${displayLabel}" class="notes-card-icon"><div class="notes-card-title">${displayLabel}</div>`;
+        rendreActivableAuClavier(card, combineMode
+            ? (currentLanguage === 'en' ? 'Select: ' : 'Sélectionner : ') + displayLabel
+            : (currentLanguage === 'en' ? 'Copy note: ' : 'Copier la note : ') + displayLabel,
+            combineMode ? combineSelection.includes(componentName) : null);
         notesGrid.appendChild(card);
+    });
+    rendreActivableAuClavier(plusCard, plusLabel, combineMode);
+}
+
+// Les cartes de la fenêtre Notes sont des <div> cliquables : les rendre
+// atteignables au clavier (Tab), activables par Entrée/Espace et nommées.
+function rendreActivableAuClavier(el, nom, presse) {
+    el.setAttribute('role', 'button');
+    el.tabIndex = 0;
+    if (nom) el.setAttribute('aria-label', nom);
+    if (presse === true || presse === false) el.setAttribute('aria-pressed', String(presse));
+    el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const id = el.id;
+            const index = Array.from(el.parentNode ? el.parentNode.children : []).indexOf(el);
+            el.click();
+            // la grille est régénérée après un choix : garder le focus au même endroit
+            const grille = document.getElementById('notesGrid');
+            const cible = (id && document.getElementById(id)) || (grille && grille.children[index]);
+            if (cible && cible !== document.activeElement) cible.focus({ preventScroll: true });
+        }
     });
 }
 
@@ -998,6 +1036,10 @@ function handleHashChange() {
         
         if (!isNaN(index) && index >= 0 && index < imagesArray.length) {
             currentIndex = index;
+            // Même pièce active qu'après un toucher de la carte (bouton de pièce, guide)
+            const cartes = Array.from(document.querySelectorAll('.component-card'));
+            const iCarte = cartes.findIndex(c => { const m = (c.getAttribute('href') || '').match(/#img=(\d+)/); return m && parseInt(m[1]) === index; });
+            if (iCarte >= 0 && iCarte < repairParts.length) repairPartIndex = iCarte;
             // Always switch to diagram view when an image is selected
             switchView('diagram');
         }
@@ -1039,7 +1081,7 @@ document.addEventListener('click', (e) => {
     const imagesArray = window.injectedImages || [];
 
     if (!isNaN(index) && index >= 0 && index < imagesArray.length) {
-        componentOverrideTitle = card.querySelector('.component-card-title')?.textContent?.trim() || null;
+        componentOverrideTitle = libelleDeCarte(card);
         const cards = Array.from(document.querySelectorAll('.component-card'));
         const cardIdx = cards.indexOf(card);
         if (cardIdx >= 0 && cardIdx < repairParts.length) repairPartIndex = cardIdx;
@@ -1076,13 +1118,15 @@ document.addEventListener('click', (e) => {
     }
 });
 
-// Close prereq popover on outside click
+// Close prereq popover on outside click (encart du schéma et bulle de la vue Guide)
 document.addEventListener('click', (e) => {
-    const container = document.getElementById('prereq-container');
-    if (!container || !container.style.display || container.style.display === 'none') return;
-    if (e.target.closest('#prereq-container')) return;
-    container.style.display = 'none';
-    activePrereqPart = null;
+    if (e.target.closest('#prereq-container, #prereq-popover')) return;
+    ['prereq-container', 'prereq-popover'].forEach(id => {
+        const container = document.getElementById(id);
+        if (!container || !container.style.display || container.style.display === 'none') return;
+        container.style.display = 'none';
+        if (id === 'prereq-container') activePrereqPart = null;
+    });
 });
 
 // View Switching (Grid vs Diagram vs Guide)
@@ -1130,13 +1174,13 @@ function switchView(view) {
     } else {
         document.body.classList.add('view-active');
         document.body.classList.toggle('guide-view-active', view === 'guide');
-        if (viewToggle) viewToggle.style.display = 'flex';
+        majBasculeVue();
         if (imageTitle) imageTitle.style.display = 'block';
         if (subtitleContainer) subtitleContainer.style.display = 'flex';
         
         // Update toggle button states
-        if (diagramBtn) diagramBtn.classList.toggle('active', view === 'diagram');
-        if (guideBtn) guideBtn.classList.toggle('active', view === 'guide');
+        if (diagramBtn) { diagramBtn.classList.toggle('active', view === 'diagram'); diagramBtn.setAttribute('aria-pressed', String(view === 'diagram')); }
+        if (guideBtn) { guideBtn.classList.toggle('active', view === 'guide'); guideBtn.setAttribute('aria-pressed', String(view === 'guide')); }
 
         if (view === 'diagram') {
             if (overlayButtons) overlayButtons.style.display = 'flex';
@@ -1170,14 +1214,19 @@ function updateImage() {
 
         let currentTitle = '';
         if (title) {
-            currentTitle = componentOverrideTitle || imageTitles[currentIndex] || '';
+            // Libellé de la langue active (FR par défaut), identique après un toucher
+            // de carte, un rechargement ou un lien direct #img=N ; la clé anglaise reste
+            // dans imageTitles pour loadGuide et le bouton de pièce.
+            const paire = componentOverrideTitle || libelleImage(currentIndex);
             componentOverrideTitle = null;
-            title.textContent = currentTitle;
+            poserLibelle(title, paire);
+            currentTitle = paire.en;
             // loadGuide needs English key — use imageTitles (multi-image) or repairParts (single)
             const guideKey = isMultiImage
                 ? (imageTitles[currentIndex] || currentTitle)
                 : (repairParts[repairPartIndex] || currentTitle);
             if (typeof loadGuide === 'function') loadGuide(guideKey);
+            majBasculeVue();
         }
 
         // Always hide repair-toggle; show smart button with current component
@@ -1189,11 +1238,7 @@ function updateImage() {
             if (iconPath && titleForBtn) {
                 smartRepairContainer.style.display = 'block';
                 smartRepairContainer.innerHTML = '';
-                const smartBtn = document.createElement('button');
-                smartBtn.className = 'overlay-button toggle-mode-btn smart-repair-btn';
-                smartBtn.innerHTML = `<img src="${iconPath}" alt="${titleForBtn}" class="repair-toggle-icon"><span class="tool-btn-label">${titleForBtn}</span>`;
-                smartBtn.onclick = (e) => { e.stopPropagation(); selectRepairPart(titleForBtn); };
-                smartRepairContainer.appendChild(smartBtn);
+                smartRepairContainer.appendChild(creerBoutonPiece(titleForBtn, iconPath));
             } else {
                 smartRepairContainer.style.display = 'none';
             }
@@ -1225,7 +1270,7 @@ function cycleRepairPart(dir) {
     repairPartIndex = (repairPartIndex + dir + repairParts.length) % repairParts.length;
     const name = repairParts[repairPartIndex];
     const title = document.querySelector('.image-title');
-    if (title) title.textContent = name;
+    if (title) poserLibelle(title, libellesComposant(name));
     const repairToggleContainer = document.getElementById('repair-toggle-container');
     const smartRepairContainer = document.getElementById('smart-repair-container');
     if (repairToggleContainer) repairToggleContainer.style.display = 'none';
@@ -1234,11 +1279,7 @@ function cycleRepairPart(dir) {
         if (iconPath) {
             smartRepairContainer.style.display = 'block';
             smartRepairContainer.innerHTML = '';
-            const btn = document.createElement('button');
-            btn.className = 'overlay-button toggle-mode-btn smart-repair-btn';
-            btn.innerHTML = `<img src="${iconPath}" alt="${name}" class="repair-toggle-icon"><span class="tool-btn-label">${name}</span>`;
-            btn.onclick = (e) => { e.stopPropagation(); selectRepairPart(name); };
-            smartRepairContainer.appendChild(btn);
+            smartRepairContainer.appendChild(creerBoutonPiece(name, iconPath));
         } else {
             smartRepairContainer.style.display = 'none';
         }
@@ -1255,16 +1296,18 @@ document.querySelector('.icon-next')?.addEventListener('click', () => {
     else cycleRepairPart(1);
 });
 
+// Flèches qui encadrent le nom de la pièce (affichées sur iPhone en vue Schéma, à la
+// place des flèches de la barre d'outils) : même comportement que la barre.
 document.getElementById('prevComponentBtn')?.addEventListener('click', () => {
     if (typeof images === 'undefined' || images.length === 0) return;
-    currentIndex = (currentIndex - 1 + images.length) % images.length;
-    updateImage();
+    if (images.length > 1) { currentIndex = (currentIndex - 1 + images.length) % images.length; updateImage(); }
+    else cycleRepairPart(-1);
 });
 
 document.getElementById('nextComponentBtn')?.addEventListener('click', () => {
     if (typeof images === 'undefined' || images.length === 0) return;
-    currentIndex = (currentIndex + 1) % images.length;
-    updateImage();
+    if (images.length > 1) { currentIndex = (currentIndex + 1) % images.length; updateImage(); }
+    else cycleRepairPart(1);
 });
 
 document.querySelector('.icon-rotate')?.addEventListener('click', () => {
@@ -1388,7 +1431,7 @@ function initGuide() {
     if (guideContainer) guideContainer.style.display = '';
 
     const viewToggle = document.getElementById('viewToggle');
-    if (viewToggle) viewToggle.style.display = 'flex';
+    if (viewToggle) majBasculeVue();
     
     // Tabs (Retrait / Réassemblage)
     const tabsContainer = document.getElementById('guideSectionTabs');
@@ -1441,8 +1484,14 @@ function renderGuideStep() {
         const counter = document.getElementById('guideStepCounter');
         const imgWrapper = document.getElementById('guideSlide');
 
+        // Plusieurs images pour une étape : sélecteur ‹ Image i/n ›
+        const listeImages = (Array.isArray(step.images) && step.images.length > 1) ? step.images : null;
+        if (guideImageEtape !== step) { guideImageEtape = step; guideImageIndex = 0; }
+        majNavImagesGuide(listeImages);
+        majChapitreEtLegende(step);
+
         if (img) {
-            const newSrc = step.image && step.image !== 'null' ? step.image : '';
+            const newSrc = listeImages ? listeImages[guideImageIndex] : (step.image && step.image !== 'null' ? step.image : '');
             const currentSrc = img.getAttribute('src') || '';
             
             if (newSrc && newSrc !== '') {
@@ -1571,6 +1620,66 @@ function renderGuideStep() {
     }
 }
 
+// ---- Guide : sélecteur d'images, pièce en cours (guides enchaînés), provenance de l'image
+let guideImageIndex = 0, guideImageEtape = null;
+function guideImageSuivante(sens) {
+    const sec = currentGuideData && currentGuideData.sections[guideCurrentSection];
+    const st = sec && sec.steps[guideCurrentStep];
+    if (!st || !Array.isArray(st.images) || st.images.length < 2) return;
+    guideImageIndex = (guideImageIndex + sens + st.images.length) % st.images.length;
+    renderGuideStep();
+}
+function majNavImagesGuide(liste) {
+    const wrap = document.getElementById('guideImageWrapper');
+    if (!wrap) return;
+    let nav = document.getElementById('guideImageNav');
+    if (!nav) {
+        nav = document.createElement('div');
+        nav.id = 'guideImageNav';
+        nav.className = 'guide-image-nav';
+        nav.innerHTML = '<button type="button" class="guide-image-btn" aria-label="Image précédente" onclick="guideImageSuivante(-1)">‹</button>'
+            + '<span class="guide-image-compteur" id="guideImageCompteur" aria-live="polite"></span>'
+            + '<button type="button" class="guide-image-btn" aria-label="Image suivante" onclick="guideImageSuivante(1)">›</button>';
+        wrap.appendChild(nav);
+    }
+    if (liste) {
+        nav.style.display = 'flex';
+        document.getElementById('guideImageCompteur').textContent = `Image ${guideImageIndex + 1}/${liste.length}`;
+    } else {
+        nav.style.display = 'none';
+    }
+}
+function majChapitreEtLegende(step) {
+    const zone = document.querySelector('#guideSlide .guide-text-content');
+    if (!zone) return;
+    let chap = document.getElementById('guideChapitre');
+    if (!chap) {
+        chap = document.createElement('div');
+        chap.id = 'guideChapitre';
+        chap.className = 'guide-chapitre';
+        zone.insertBefore(chap, zone.firstChild);
+    }
+    chap.textContent = step.chapitre || '';
+    chap.style.display = step.chapitre ? 'block' : 'none';
+    let leg = document.getElementById('guideImageSource');
+    if (!leg) {
+        leg = document.createElement('p');
+        leg.id = 'guideImageSource';
+        leg.className = 'guide-image-source';
+        const wrap = document.getElementById('guideImageWrapper');
+        if (wrap) wrap.insertAdjacentElement('afterend', leg);
+    }
+    const textes = {
+        guide: `Illustration du guide « ${step.image_guide || ''} »`,
+        similaire: `Pas d’image Apple pour cette étape : illustration de la même opération (guide « ${step.image_guide || ''} »)`,
+        etape: `Pas d’image Apple pour cette étape : illustration de l’étape ${step.image_etape || 'voisine'}`,
+        schema: 'Pas d’image Apple pour cette étape : schéma des vis de la pièce'
+    };
+    const t = textes[step.image_source] || '';
+    leg.textContent = t;
+    leg.style.display = t ? 'block' : 'none';
+}
+
 function guideNavigate(direction) {
     if (!currentGuideData) return;
     const section = currentGuideData.sections[guideCurrentSection];
@@ -1608,8 +1717,13 @@ function appliquerLangueCartes(langue) {
     document.querySelectorAll('[data-fr][data-en]').forEach(el => {
         el.textContent = l === 'en' ? el.dataset.en : el.dataset.fr;
     });
+    // Noms lus par VoiceOver qui suivent la même langue (boutons de pièce)
+    document.querySelectorAll('[data-aria-fr][data-aria-en]').forEach(el => {
+        el.setAttribute('aria-label', l === 'en' ? el.dataset.ariaEn : el.dataset.ariaFr);
+    });
     document.querySelectorAll('#cardsLang [data-lang]').forEach(b => {
         b.classList.toggle('active', b.dataset.lang === l);
+        b.setAttribute('aria-pressed', String(b.dataset.lang === l));
     });
     document.documentElement.lang = l;
 }
@@ -1631,3 +1745,245 @@ if (document.readyState === 'loading') {
 } else {
     initLangueCartes();
 }
+
+
+// ==== Libellés, clavier et VoiceOver (audit Impeccable du 27/11/2026) ====
+// Règle : le libellé visible suit la langue des cartes (français par défaut) ;
+// la clé technique anglaise reste dans data-en, data-key, les alt et selectRepairPart.
+
+function langueActive() {
+    return document.documentElement.lang === 'en' ? 'en' : 'fr';
+}
+
+function echapperHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Paire { fr, en } d'une clé technique : titre de la carte (data-en = clé → data-fr),
+// puis name_fr de window.repairDependencyData, puis le dictionnaire commun, sinon la clé.
+function libellesComposant(cle) {
+    if (!cle) return { fr: '', en: '' };
+    const k = String(cle).trim();
+    const kl = k.toLowerCase();
+    const titre = Array.from(document.querySelectorAll('.component-card-title[data-en]'))
+        .find(t => (t.dataset.en || '').trim().toLowerCase() === kl);
+    if (titre) return { fr: titre.dataset.fr || k, en: titre.dataset.en || k };
+    const icone = Array.from(document.querySelectorAll('.component-card img[alt]'))
+        .find(i => i.alt.trim().toLowerCase() === kl);
+    if (icone) {
+        const t = icone.closest('.component-card').querySelector('.component-card-title');
+        if (t && t.dataset.fr) return { fr: t.dataset.fr, en: k };
+    }
+    const dep = (window.repairDependencyData || {})[k];
+    if (dep && dep.name_fr) return { fr: dep.name_fr, en: k };
+    if (typeof componentLabelsFr !== 'undefined' && componentLabelsFr[k]) return { fr: componentLabelsFr[k], en: k };
+    return { fr: k, en: k };
+}
+
+function libelleDeCarte(carte) {
+    const t = carte && carte.querySelector('.component-card-title');
+    if (!t) return null;
+    const texte = t.textContent.trim();
+    return { fr: t.dataset.fr || texte, en: t.dataset.en || texte };
+}
+
+// Libellé du schéma n° index : la clé du schéma si une carte la porte, sinon la carte
+// qui ouvre ce schéma (#img=index), sinon « Schéma N » pour les anciens modèles.
+function libelleImage(index) {
+    const titres = imageTitles.length ? imageTitles : (window.injectedTitles || []);
+    const cle = titres[index] || '';
+    const parCle = libellesComposant(cle);
+    if (cle && parCle.fr !== cle) return parCle;
+    const carte = Array.from(document.querySelectorAll('.component-card[href]')).find(c => {
+        const m = (c.getAttribute('href') || '').match(/#img=(\d+)/);
+        return m && parseInt(m[1]) === index;
+    });
+    const parCarte = libelleDeCarte(carte);
+    if (parCarte) return parCarte;
+    const m = cle.match(/Diagram\s+(\d+)\s*$/i);
+    if (m) return { fr: 'Schéma ' + m[1], en: cle };
+    return parCle;
+}
+
+function poserLibelle(el, paire) {
+    if (!el || !paire) return;
+    el.dataset.fr = paire.fr;
+    el.dataset.en = paire.en;
+    el.textContent = paire[langueActive()] || paire.fr;
+}
+
+function poserNomAccessible(el, fr, en) {
+    el.dataset.ariaFr = fr;
+    el.dataset.ariaEn = en;
+    el.setAttribute('aria-label', langueActive() === 'en' ? en : fr);
+}
+
+function puceComposant(cle) {
+    const p = libellesComposant(cle);
+    return `<span class="prereq-message" data-key="${echapperHtml(cle)}" data-fr="${echapperHtml(p.fr)}" data-en="${echapperHtml(p.en)}">${echapperHtml(p[langueActive()] || p.fr)}</span>`;
+}
+
+function creerBoutonPiece(cle, iconPath) {
+    const p = libellesComposant(cle);
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'overlay-button toggle-mode-btn smart-repair-btn';
+    b.dataset.key = cle;
+    b.innerHTML = `<img src="${iconPath}" alt="${echapperHtml(cle)}" class="repair-toggle-icon"><span class="tool-btn-label"></span>`;
+    poserLibelle(b.querySelector('.tool-btn-label'), p);
+    poserNomAccessible(b, 'Prérequis : ' + p.fr, 'Prerequisites: ' + p.en);
+    b.onclick = (e) => { e.stopPropagation(); selectRepairPart(cle); };
+    return b;
+}
+
+function initBoutonsPieces() {
+    document.querySelectorAll('.repair-btn').forEach(b => {
+        const cle = b.dataset.key || b.getAttribute('aria-label');
+        if (!cle) return;
+        b.dataset.key = cle;
+        const p = libellesComposant(cle);
+        const label = b.querySelector('.tool-btn-label');
+        if (label) poserLibelle(label, p);
+        poserNomAccessible(b, p.fr, p.en);
+    });
+}
+
+// Bascule Schéma / Guide : sans guide pour la pièce (ou sans onglet Guide sur la
+// page, cas des anciens modèles), « Schéma » seul n'a aucune action → masquée.
+function majBasculeVue() {
+    const bascule = document.getElementById('viewToggle');
+    if (!bascule) return;
+    const guideBtn = document.getElementById('guideBtn');
+    const visible = currentView !== 'grid' && !!guideBtn &&
+        (currentView === 'guide' || !!currentGuideData);
+    bascule.style.display = visible ? 'flex' : 'none';
+}
+
+// --- Menu des modèles : inerte quand il est fermé, focus géré à l'ouverture
+let menuElementOrigine = null;
+function definirMenuModeles(ouvert, deplacerFocus) {
+    const menu = document.getElementById('hamburgerMenu');
+    const voile = document.getElementById('menuOverlay');
+    const bouton = document.getElementById('hamburgerButton');
+    if (!menu) return;
+    menu.classList.toggle('open', ouvert);
+    if (voile) voile.classList.toggle('open', ouvert);
+    document.body.classList.toggle('menu-open', ouvert);
+    if (ouvert) {
+        menu.removeAttribute('inert');
+        menu.removeAttribute('aria-hidden');
+    } else {
+        menu.setAttribute('inert', '');
+        menu.setAttribute('aria-hidden', 'true');
+    }
+    if (bouton) bouton.setAttribute('aria-expanded', String(ouvert));
+    if (!deplacerFocus) return;
+    if (ouvert) {
+        menuElementOrigine = document.activeElement;
+        const fermer = document.getElementById('closeMenu');
+        setTimeout(() => { (fermer || menu).focus({ preventScroll: true }); }, 0);
+    } else {
+        const cible = (menuElementOrigine && document.contains(menuElementOrigine) && !menu.contains(menuElementOrigine))
+            ? menuElementOrigine : bouton;
+        menuElementOrigine = null;
+        if (cible) cible.focus({ preventScroll: true });
+    }
+}
+
+// --- En-tête : trois boutons distincts et nommés, utilisables au clavier
+function initAccessibiliteEntete() {
+    const menu = document.getElementById('hamburgerMenu');
+    if (menu && !menu.hasAttribute('aria-label')) menu.setAttribute('aria-label', "Tous les modèles d'iPhone");
+
+    const liste = document.getElementById('headerDropdown');
+    const titre = liste && liste.querySelector('.header-dropdown-title');
+    if (liste && titre) {
+        if (!titre.hasAttribute('role')) titre.setAttribute('role', 'button');
+        if (!titre.hasAttribute('tabindex')) titre.tabIndex = 0;
+        titre.setAttribute('aria-haspopup', 'true');
+        const synchro = () => titre.setAttribute('aria-expanded', String(liste.classList.contains('active')));
+        synchro();
+        liste.addEventListener('click', synchro);
+        document.addEventListener('click', synchro);
+        titre.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                titre.click();
+                if (liste.classList.contains('active')) {
+                    // la liste devient visible au début de sa transition : focus juste après
+                    const premier = liste.querySelector('.header-dropdown-item.current') || liste.querySelector('.header-dropdown-item');
+                    const essayer = (n) => {
+                        if (!liste.classList.contains('active')) return;
+                        premier.focus({ preventScroll: true });
+                        if (document.activeElement !== premier && n > 0) setTimeout(() => essayer(n - 1), 40);
+                    };
+                    if (premier) essayer(10);
+                }
+            }
+        });
+    }
+
+    // Bouton ☰ de la barre commune (injecté par shared-app.js) : il ouvre
+    // confidentialité et thème — le nommer pour ne plus le confondre avec les deux autres.
+    const reglages = document.querySelector('.global-floating-nav .actions-trigger');
+    if (reglages) {
+        if (!reglages.hasAttribute('aria-label')) reglages.setAttribute('aria-label', 'Confidentialité et thème');
+        if (!reglages.getAttribute('title') || reglages.getAttribute('title') === 'Menu') reglages.setAttribute('title', 'Confidentialité et thème');
+        const icone = reglages.querySelector('i');
+        if (icone) icone.setAttribute('aria-hidden', 'true');
+        const pilule = reglages.parentElement;
+        const synchroReglages = () => reglages.setAttribute('aria-expanded', String(!!(pilule && pilule.classList.contains('open'))));
+        synchroReglages();
+        reglages.addEventListener('click', () => setTimeout(synchroReglages, 0));
+    }
+}
+
+// --- Clavier : Échap ferme (Notes, plein écran, plateau, menus) ; Tab reste dans
+// la fenêtre Notes ou le menu ouverts.
+function elementsFocusables(racine) {
+    return Array.from(racine.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+        .filter(el => !el.disabled && !el.closest('[inert]') && el.offsetParent !== null);
+}
+
+document.addEventListener('keydown', (e) => {
+    const notes = document.getElementById('notesModal');
+    const notesOuverte = notes && notes.classList.contains('active');
+    const menu = document.getElementById('hamburgerMenu');
+    const menuOuvert = menu && menu.classList.contains('open');
+
+    if (e.key === 'Escape' || e.key === 'Esc') {
+        const plein = document.getElementById('fullscreenModal');
+        const plateau = document.getElementById('plateauModal');
+        const liste = document.getElementById('headerDropdown');
+        const pilule = document.querySelector('.global-floating-nav .header-actions.open');
+        if (notesOuverte) { closeNotesModal(); }
+        else if (plein && plein.classList.contains('active')) { closeFullscreen(); document.querySelector('.icon-fullscreen')?.focus({ preventScroll: true }); }
+        else if (plateau && plateau.classList.contains('active')) { document.getElementById('closePlateau')?.click(); document.querySelector('.icon-custom')?.focus({ preventScroll: true }); }
+        else if (menuOuvert) { definirMenuModeles(false, true); }
+        else if (liste && liste.classList.contains('active')) {
+            liste.classList.remove('active');
+            const t = liste.querySelector('.header-dropdown-title');
+            if (t) { t.setAttribute('aria-expanded', 'false'); t.focus({ preventScroll: true }); }
+        }
+        else if (pilule) { pilule.classList.remove('open'); pilule.querySelector('.actions-trigger')?.focus({ preventScroll: true }); }
+        else {
+            ['prereq-container', 'prereq-popover'].forEach(id => {
+                const c = document.getElementById(id);
+                if (c && c.style.display && c.style.display !== 'none') { c.style.display = 'none'; if (id === 'prereq-container') activePrereqPart = null; }
+            });
+            return;
+        }
+        e.preventDefault();
+        return;
+    }
+
+    if (e.key === 'Tab' && (notesOuverte || menuOuvert)) {
+        const racine = notesOuverte ? (notes.querySelector('[role="dialog"]') || notes) : menu;
+        const f = elementsFocusables(racine);
+        if (!f.length) return;
+        const premier = f[0], dernier = f[f.length - 1];
+        if (!racine.contains(document.activeElement)) { e.preventDefault(); premier.focus(); }
+        else if (e.shiftKey && document.activeElement === premier) { e.preventDefault(); dernier.focus(); }
+        else if (!e.shiftKey && document.activeElement === dernier) { e.preventDefault(); premier.focus(); }
+    }
+});

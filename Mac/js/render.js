@@ -109,7 +109,7 @@ window.updatePartsValidateOverlay = function () {
 
 window.renderCategories = function (macData) {
   window.elements.categoriesGrid.innerHTML = Object.entries(macData).map(([key, cat], i) => `
-    <div onclick="selectCategory('${key}')" class="card cat-bg stagger-in" style="animation-delay: ${i * 0.05}s">
+    <div onclick="selectCategory('${key}')" role="button" tabindex="0" class="card cat-bg stagger-in" style="animation-delay: ${i * 0.05}s">
       <img src="${cat.image}" alt="${cat.name}">
       <h3 style="font-size:16px;">${cat.name}</h3>
     </div>
@@ -123,7 +123,7 @@ window.renderSubcategories = function (macData, catKey) {
 
   if (category.subcategories) {
     window.elements.subcategoriesGrid.innerHTML = Object.entries(category.subcategories).map(([key, subcat], i) => `
-      <div onclick="selectSubcategory('${catKey}', '${key}')" class="card stagger-in" style="animation-delay: ${i * 0.04}s">
+      <div onclick="selectSubcategory('${catKey}', '${key}')" role="button" tabindex="0" class="card stagger-in" style="animation-delay: ${i * 0.04}s">
         <img src="${subcat.image}" alt="${subcat.name}">
         <h3 style="font-size:14px;">${subcat.name}</h3>
       </div>
@@ -134,7 +134,7 @@ window.renderSubcategories = function (macData, catKey) {
         const status = window.getMacStatus(model.year, model.chip);
         const isOld = status === 'Vintage' || status === 'Obsolète';
         return `
-        <div onclick="selectModel('${catKey}', null, '${key}')" class="card stagger-in" style="animation-delay: ${i * 0.03}s">
+        <div onclick="selectModel('${catKey}', null, '${key}')" role="button" tabindex="0" class="card stagger-in" style="animation-delay: ${i * 0.03}s">
             <div class="card-image-container">
               <img src="${model.image}" alt="${model.name}">
             </div>
@@ -143,7 +143,7 @@ window.renderSubcategories = function (macData, catKey) {
                 <span class="tag">${model.year}</span>
                 <span class="tag">${model.chip}</span>
             </div>
-            <div style="font-size:11px; font-weight:bold; color: var(--${isOld ? 'apple-red' : 'apple-blue'})">
+            <div style="font-size:12px; font-weight:bold; color: var(--${isOld ? 'apple-red' : 'apple-blue'})">
                 ${status}
             </div>
         </div>
@@ -171,7 +171,7 @@ window.renderModels = function (macData, catKey, subcatKey) {
       const status = window.getMacStatus(model.year, model.chip);
       const isOld = status === 'Vintage' || status === 'Obsolète';
       return `
-      <div onclick="selectModel('${catKey}', '${subcatKey}', '${key}')" class="card stagger-in" style="animation-delay: ${i * 0.03}s">
+      <div onclick="selectModel('${catKey}', '${subcatKey}', '${key}')" role="button" tabindex="0" class="card stagger-in" style="animation-delay: ${i * 0.03}s">
         <div class="card-image-container">
           <img src="${model.image}" alt="${model.name}">
         </div>
@@ -181,7 +181,7 @@ window.renderModels = function (macData, catKey, subcatKey) {
                 <span class="tag">${model.year}</span>
                 <span class="tag">${model.chip}</span>
             </div>
-            <div style="font-size:11px; font-weight:bold; color: var(--${isOld ? 'apple-red' : 'apple-blue'})">
+            <div style="font-size:12px; font-weight:bold; color: var(--${isOld ? 'apple-red' : 'apple-blue'})">
                 ${status}
             </div>
         </div>
@@ -202,7 +202,7 @@ window.renderParts = function (macData, catKey, subcatKey, modelKey) {
     partsGrid.innerHTML = sortedParts.map(([key, part]) => {
       const isSelected = window.state.currentRepair?.selectedParts[key];
       return `
-        <div onclick="togglePartSelection('${key}')" class="list-item ${isSelected ? 'selected' : ''}">
+        <div onclick="togglePartSelection('${key}')" role="button" tabindex="0" aria-pressed="${isSelected ? 'true' : 'false'}" class="list-item ${isSelected ? 'selected' : ''}">
           <div>
             <div style="font-weight:600; display:flex; align-items:center; gap:8px;">
               <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background: ${isSelected ? 'var(--apple-blue)' : 'var(--text-muted)'};"></span>
@@ -226,9 +226,9 @@ window.renderBreadcrumb = function (macData) {
   if (!container) return;
 
   if(path.length===0){ container.innerHTML='<span style="font-weight:bold;">Accueil</span>'; return; }
-  let html = '<span onclick="resetCurrentSelection()" style="cursor:pointer;">Accueil</span>';
-  if(path.length>=1) html+=` > <span onclick="selectCategory('${path[0]}')" style="cursor:pointer; ${path.length===1?'font-weight:bold;':''}">${macData[path[0]].name}</span>`;
-  if(path.length>=2 && path[1]){ html+=` > <span onclick="selectSubcategory('${path[0]}', '${path[1]}')" style="cursor:pointer;">${macData[path[0]].subcategories[path[1]].name}</span>`;}
+  let html = '<span onclick="resetCurrentSelection()" role="button" tabindex="0" style="cursor:pointer;">Accueil</span>';
+  if(path.length>=1) html+=` > <span onclick="selectCategory('${path[0]}')" role="button" tabindex="0" style="cursor:pointer; ${path.length===1?'font-weight:bold;':''}">${macData[path[0]].name}</span>`;
+  if(path.length>=2 && path[1]){ html+=` > <span onclick="selectSubcategory('${path[0]}', '${path[1]}')" role="button" tabindex="0" style="cursor:pointer;">${macData[path[0]].subcategories[path[1]].name}</span>`;}
   if(path.length>=3){ html+=` > <span style="font-weight:bold;">${window.getModelData(macData, path[0], path[1], path[2]).name}</span>`;}
   container.innerHTML = html;
 };
@@ -243,9 +243,9 @@ window.renderSearchResults = function (macData) {
     return;
   }
   window.elements.modelsGrid.innerHTML = matches.map((match, i) => `
-    <div onclick="selectModelFromSearch('${match.categoryKey}', '${match.subcategoryKey}', '${match.modelKey}')" class="card stagger-in" style="animation-delay: ${i * 0.03}s">
+    <div onclick="selectModelFromSearch('${match.categoryKey}', '${match.subcategoryKey}', '${match.modelKey}')" role="button" tabindex="0" class="card stagger-in" style="animation-delay: ${i * 0.03}s">
       <h3 style="font-size:13px;">${match.name}</h3>
-      <div style="font-size:10px;" class="text-muted">${match.year} - ${match.chip}</div>
+      <div style="font-size:12px;" class="text-muted">${match.year} - ${match.chip}</div>
     </div>
   `).join('');
 };
@@ -272,7 +272,7 @@ window.renderRepairInfo = function () {
           <img src="${modelData.image}" style="width:48px; border-radius:8px; mix-blend-mode:multiply; background: #fff; padding:4px;">
           <div>
             <h3 style="font-size:16px; margin:0;">${modelData.name}</h3>
-            <p class="text-muted font-mono" style="font-size:11px;">${modelData.year} / ${modelData.chip}</p>
+            <p class="text-muted font-mono" style="font-size:12px;">${modelData.year} / ${modelData.chip}</p>
           </div>
         </div>
         <button onclick="closeCurrentRepair()" class="btn btn-icon" style="color:var(--apple-red); border:none; background:transparent;"><i class="fa-solid fa-xmark"></i></button>
@@ -338,11 +338,11 @@ window.renderScheduledRepairs = function () {
       <div style="display:flex; justify-content:space-between; align-items:flex-start;">
         <div>
           <h4 style="margin:0; font-size:14px;">${repair.modelName}</h4>
-          <p class="text-muted" style="font-size:11px; margin-top:2px;">${repair.partsNames}</p>
+          <p class="text-muted" style="font-size:12px; margin-top:2px;">${repair.partsNames}</p>
         </div>
         <div style="text-align:right;">
           <div class="font-mono font-bold ${repair.status === 'rip' ? 'text-blue' : ''}" style="font-size:18px;">${repair.totalTime}m</div>
-          ${repair.status === 'rip' ? '<span style="background:var(--apple-blue); color:white; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold;">RIP</span>' : ''}
+          ${repair.status === 'rip' ? '<span style="background:var(--apple-blue); color:white; padding:2px 6px; border-radius:4px; font-size:12px; font-weight:bold;">RIP</span>' : ''}
         </div>
       </div>
       <div style="display:flex; gap:6px; margin-top:12px; justify-content:flex-end;">

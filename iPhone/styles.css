@@ -21,7 +21,7 @@
     --page-bg: #F5F5F7;
     --card-bg: rgba(255, 255, 255, 0.85);
     --text-primary: #1D1D1F;
-    --text-secondary: #86868B;
+    --text-secondary: #6C6C70; /* 4,8:1 sur #f5f5f7 (audit Impeccable) */
     
     /* UI Elements */
     --border-color: rgba(0, 0, 0, 0.08); /* 1px thin stroke */
@@ -3532,23 +3532,4 @@ body.view-active .component-grid {
     .cards-lang { background: rgba(30, 30, 32, 0.85); border-color: rgba(255, 255, 255, 0.12); }
     .cards-lang button { color: rgba(255, 255, 255, 0.6); }
     .cards-lang button.active { background: rgba(255, 255, 255, 0.16); color: #fff; }
-}
-
-/* Notes modal : paliers responsive desktop (placés en fin de feuille pour gagner la cascade) */
-@media (min-width: 600px) {
-    .notes-modal-content {
-        width: min(640px, 92vw);
-        max-width: none;
-        max-height: min(85vh, 640px);
-        border-radius: 28px;
-        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
-    }
-    .notes-grid { grid-template-columns: repeat(6, 1fr); gap: 14px; }
-    .notes-modal-body { padding: 18px 22px 26px; }
-}
-@media (min-width: 1100px) {
-    .notes-modal-content { width: min(840px, 90vw); max-width: none; max-height: min(85vh, 700px); }
-    .notes-grid { grid-template-columns: repeat(8, 1fr); }
-    .notes-card { min-height: 120px; }
-    .notes-card-icon { width: 52px; height: 52px; }
 }

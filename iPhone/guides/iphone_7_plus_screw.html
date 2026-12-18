@@ -4,12 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="../icons_repair/Parts.png" sizes="256x256">
     <title>iPhone 7 Plus Screw Diagram</title>
-    <link rel="stylesheet" href="../styles.css?v=202612171">
+    <link rel="stylesheet" href="../styles.css?v=202612181300">
     <!-- Use localized FontAwesome from Mac Admin Support -->
     <link rel="stylesheet" href="../../Mac/assets/css/fontawesome.min.css" />
     <!-- Global Shared Theme for MAYDAY Navigation -->
-    <link rel="stylesheet" href="../../assets/css/shared-theme.css?v=202609261642" />
+    <link rel="stylesheet" href="../../assets/css/shared-theme.css?v=202612181300" />
 </head>
 
 <body class="needs-global-nav">
@@ -355,7 +356,7 @@
     <!-- Header -->
     <header>
         <div class="header-left">
-            <button class="hamburger-btn" id="hamburgerButton" aria-label="Menu">
+            <button class="hamburger-btn" id="hamburgerButton" aria-label="Tous les modèles d’iPhone" aria-controls="hamburgerMenu" aria-expanded="false">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                     stroke-linecap="round" stroke-linejoin="round">
                     <line x1="3" y1="6" x2="21" y2="6"></line>
@@ -367,9 +368,9 @@
         <div class="header-center"><a href="../index.html" style="text-decoration: none; color: inherit;">Schéma des vis iPhone</a></div>
         <div class="header-right">
             <div class="header-dropdown" id="headerDropdown">
-                <div class="header-dropdown-title">
-                    <span class="header-dropdown-prefix">iPhone </span>7 Series
-                    <span class="header-dropdown-arrow">▼</span>
+                <div class="header-dropdown-title" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-label="Série iPhone 7 : changer de modèle">
+                    <span class="header-dropdown-prefix">iPhone </span><span class="header-dropdown-name">7</span><span class="header-dropdown-suffix"> Series</span>
+                    <span class="header-dropdown-arrow" aria-hidden="true">▼</span>
                 </div>
                 <div class="header-dropdown-content">
                     <a href="iphone_7_plus_screw.html" class="header-dropdown-item current">iPhone 7 Plus</a>
@@ -579,7 +580,7 @@
                         </div>
                         <!-- Screw Types Row (model-specific) -->
                         <div class="tools-row" id="screwTypesRow">
-                            <button class="overlay-button back-btn" id="screwTypesBackBtn" aria-label="Go back">
+                            <button class="overlay-button back-btn" id="screwTypesBackBtn" aria-label="Retour">
                                 <svg viewBox="0 0 24 24">
                                     <polyline points="15 18 9 12 15 6"></polyline>
                                 </svg>
@@ -604,7 +605,7 @@
                         </div>
                         <!-- Screwdriver Torques Row (model-specific) -->
                         <div class="tools-row" id="screwdriverTypesRow">
-                            <button class="overlay-button back-btn" id="screwdriverTypesBackBtn" aria-label="Go back">
+                            <button class="overlay-button back-btn" id="screwdriverTypesBackBtn" aria-label="Retour">
                                 <svg viewBox="0 0 24 24">
                                     <polyline points="15 18 9 12 15 6"></polyline>
                                 </svg>
@@ -624,7 +625,7 @@
                         </div>
 
                         <div class="tools-row" id="repairRow">
-                    <button class="overlay-button back-btn" id="repairBackBtn" aria-label="Go back">
+                    <button class="overlay-button back-btn" id="repairBackBtn" aria-label="Retour">
                         <svg viewBox="0 0 24 24">
                             <polyline points="15 18 9 12 15 6"></polyline>
                         </svg>
@@ -762,11 +763,11 @@
 
     <!-- Notes Modal -->
     <div class="notes-modal" id="notesModal">
-        <div class="notes-modal-content">
+        <div class="notes-modal-content" role="dialog" aria-modal="true" aria-labelledby="notesModalTitle">
             <div class="notes-modal-header">
                 <div class="notes-modal-title-group">
-                    <div class="notes-modal-title">Notes de Réparation</div>
-                    <div class="lang-toggle">
+                    <div class="notes-modal-title" id="notesModalTitle">Notes de Réparation</div>
+                    <div class="lang-toggle" role="group" aria-label="Langue des notes">
                         <button class="lang-btn" id="langBtnEn" onclick="setLanguage('en', event)">EN</button>
                         <button class="lang-btn active" id="langBtnFr" onclick="setLanguage('fr', event)">FR</button>
                     </div>
@@ -800,7 +801,7 @@
     </div>
 
     <!-- Prerequisites Popover Container -->
-    <div id="prereq-container" class="prereq-container" style="display: none;"></div>
+    <div id="prereq-popover" class="prereq-container" style="display: none;"></div>
 
     <!-- Copy Toast Notification -->
     <div class="copy-toast" id="copyToast">
@@ -886,8 +887,8 @@
             }
         });
     </script>
-    <script src="../../assets/js/shared-app.js?v=202611052030"></script>
-    <script src="../js/app.js?v=202611271300"></script>
+    <script src="../../assets/js/shared-app.js?v=202612181300"></script>
+    <script src="../js/app.js?v=202612181300"></script>
 </body>
 
 </html>

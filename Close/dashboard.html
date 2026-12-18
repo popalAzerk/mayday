@@ -11,8 +11,8 @@
     <script src="chart.umd.min.js" defer></script>
     <!-- Use localized FontAwesome from Mac Admin Support -->
     <link rel="stylesheet" href="../Mac/assets/css/fontawesome.min.css" />
-    <link rel="stylesheet" href="../assets/css/shared-theme.css?v=202609241259">
-    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="../assets/css/shared-theme.css?v=202612181300">
+    <link rel="stylesheet" href="css/dashboard.css?v=202611280722">
 </head>
 
 <body class="needs-global-nav">
@@ -35,51 +35,51 @@
                 </div>
                 <div class="card-body">
                     <div class="form-row" data-field="envoi">
-                        <span class="form-row-label">Envoi au dépôt</span>
+                        <span class="form-row-label" id="lbl-envoi">Envoi au dépôt</span>
                         <div class="form-row-controls">
-                            <div class="toggle-switch" data-toggle="envoi"></div>
+                            <div class="toggle-switch" data-toggle="envoi" role="switch" tabindex="0" aria-checked="false" aria-labelledby="lbl-envoi"></div>
                         </div>
                     </div>
 
                     <div class="form-row" data-field="boites">
-                        <span class="form-row-label">En attente de boîte</span>
+                        <span class="form-row-label" id="lbl-boites">En attente de boîte</span>
                         <div class="form-row-controls">
                             <div class="stepper" id="stepper-boites">
-                                <button type="button" class="stepper-btn minus"
+                                <button type="button" class="stepper-btn minus" aria-label="Diminuer — En attente de boîte"
                                     onclick="updateStepper('boites', -1)">−</button>
                                 <span class="stepper-value" data-value="0">0</span>
-                                <button type="button" class="stepper-btn plus"
+                                <button type="button" class="stepper-btn plus" aria-label="Augmenter — En attente de boîte"
                                     onclick="updateStepper('boites', 1)">+</button>
                             </div>
-                            <div class="toggle-switch" data-toggle="boites"></div>
+                            <div class="toggle-switch" data-toggle="boites" role="switch" tabindex="0" aria-checked="false" aria-labelledby="lbl-boites"></div>
                         </div>
                     </div>
 
                     <div class="form-row" data-field="deadline">
-                        <span class="form-row-label">Deadline</span>
+                        <span class="form-row-label" id="lbl-deadline">Deadline</span>
                         <div class="form-row-controls">
-                            <div class="toggle-switch" data-toggle="deadline"></div>
+                            <div class="toggle-switch" data-toggle="deadline" role="switch" tabindex="0" aria-checked="false" aria-labelledby="lbl-deadline"></div>
                         </div>
                     </div>
 
                     <div class="form-row" data-field="pieces">
-                        <span class="form-row-label">Sans commentaires</span>
+                        <span class="form-row-label" id="lbl-pieces">Sans commentaires</span>
                         <div class="form-row-controls">
-                            <div class="toggle-switch" data-toggle="pieces"></div>
+                            <div class="toggle-switch" data-toggle="pieces" role="switch" tabindex="0" aria-checked="false" aria-labelledby="lbl-pieces"></div>
                         </div>
                     </div>
 
                     <div class="form-row" data-field="presto">
-                        <span class="form-row-label">Presto</span>
+                        <span class="form-row-label" id="lbl-presto">Presto</span>
                         <div class="form-row-controls">
                             <div class="stepper" id="stepper-presto">
-                                <button type="button" class="stepper-btn minus"
+                                <button type="button" class="stepper-btn minus" aria-label="Diminuer — Presto"
                                     onclick="updateStepper('presto', -1)">−</button>
                                 <span class="stepper-value" data-value="0">0</span>
-                                <button type="button" class="stepper-btn plus"
+                                <button type="button" class="stepper-btn plus" aria-label="Augmenter — Presto"
                                     onclick="updateStepper('presto', 1)">+</button>
                             </div>
-                            <div class="toggle-switch" data-toggle="presto"></div>
+                            <div class="toggle-switch" data-toggle="presto" role="switch" tabindex="0" aria-checked="false" aria-labelledby="lbl-presto"></div>
                         </div>
                     </div>
                 </div>
@@ -93,72 +93,72 @@
                 </div>
                 <div class="card-body">
                     <div class="form-row" data-field="triage">
-                        <span class="form-row-label">Triage</span>
+                        <span class="form-row-label" id="lbl-triage">Triage</span>
                         <div class="form-row-controls">
                             <div class="stepper" id="stepper-triage">
-                                <button type="button" class="stepper-btn minus"
+                                <button type="button" class="stepper-btn minus" aria-label="Diminuer — Triage"
                                     onclick="updateStepper('triage', -1)">−</button>
                                 <span class="stepper-value" data-value="0">0</span>
-                                <button type="button" class="stepper-btn plus"
+                                <button type="button" class="stepper-btn plus" aria-label="Augmenter — Triage"
                                     onclick="updateStepper('triage', 1)">+</button>
                             </div>
-                            <div class="toggle-switch" data-toggle="triage"></div>
+                            <div class="toggle-switch" data-toggle="triage" role="switch" tabindex="0" aria-checked="false" aria-labelledby="lbl-triage"></div>
                         </div>
                     </div>
 
                     <div class="form-row" data-field="rip">
-                        <span class="form-row-label">RIP</span>
+                        <span class="form-row-label" id="lbl-rip">RIP</span>
                         <div class="form-row-controls">
                             <div class="stepper" id="stepper-rip">
-                                <button type="button" class="stepper-btn minus"
+                                <button type="button" class="stepper-btn minus" aria-label="Diminuer — RIP"
                                     onclick="updateStepper('rip', -1)">−</button>
                                 <span class="stepper-value" data-value="0">0</span>
-                                <button type="button" class="stepper-btn plus"
+                                <button type="button" class="stepper-btn plus" aria-label="Augmenter — RIP"
                                     onclick="updateStepper('rip', 1)">+</button>
                             </div>
-                            <div class="toggle-switch" data-toggle="rip"></div>
+                            <div class="toggle-switch" data-toggle="rip" role="switch" tabindex="0" aria-checked="false" aria-labelledby="lbl-rip"></div>
                         </div>
                     </div>
 
                     <div class="form-row" data-field="triageConsigne">
-                        <span class="form-row-label">Ready for Repair</span>
+                        <span class="form-row-label" id="lbl-triageConsigne">Ready for Repair</span>
                         <div class="form-row-controls">
                             <div class="stepper" id="stepper-triageConsigne">
-                                <button type="button" class="stepper-btn minus"
+                                <button type="button" class="stepper-btn minus" aria-label="Diminuer — Ready for Repair"
                                     onclick="updateStepper('triageConsigne', -1)">−</button>
                                 <span class="stepper-value" data-value="0">0</span>
-                                <button type="button" class="stepper-btn plus"
+                                <button type="button" class="stepper-btn plus" aria-label="Augmenter — Ready for Repair"
                                     onclick="updateStepper('triageConsigne', 1)">+</button>
                             </div>
-                            <div class="toggle-switch" data-toggle="triageConsigne"></div>
+                            <div class="toggle-switch" data-toggle="triageConsigne" role="switch" tabindex="0" aria-checked="false" aria-labelledby="lbl-triageConsigne"></div>
                         </div>
                     </div>
 
                     <!-- Time Input Row - now always visible, positioned under Ready for Repair -->
                     <div class="time-input-row" id="repairTimeRow">
-                        <span class="time-input-label">Heures de réparation nécessaires</span>
+                        <span class="time-input-label" id="lbl-repairTime">Heures de réparation nécessaires</span>
                         <div class="time-input-group">
-                            <input type="text" class="time-input" id="repairHours" maxlength="2" placeholder="00"
+                            <input type="text" class="time-input" id="repairHours" aria-label="Heures de réparation nécessaires : heures" maxlength="2" placeholder="00"
                                 pattern="[0-9]*" inputmode="numeric">
                             <span class="time-unit">h</span>
                             <span class="time-separator">:</span>
-                            <input type="text" class="time-input" id="repairMinutes" maxlength="2" placeholder="00"
+                            <input type="text" class="time-input" id="repairMinutes" aria-label="Heures de réparation nécessaires : minutes" maxlength="2" placeholder="00"
                                 pattern="[0-9]*" inputmode="numeric">
                             <span class="time-unit">min</span>
                         </div>
                     </div>
 
                     <div class="form-row" data-field="follow">
-                        <span class="form-row-label">Follow</span>
+                        <span class="form-row-label" id="lbl-follow">Follow</span>
                         <div class="form-row-controls">
                             <div class="stepper" id="stepper-follow">
-                                <button type="button" class="stepper-btn minus"
+                                <button type="button" class="stepper-btn minus" aria-label="Diminuer — Follow"
                                     onclick="updateStepper('follow', -1)">−</button>
                                 <span class="stepper-value" data-value="0">0</span>
-                                <button type="button" class="stepper-btn plus"
+                                <button type="button" class="stepper-btn plus" aria-label="Augmenter — Follow"
                                     onclick="updateStepper('follow', 1)">+</button>
                             </div>
-                            <div class="toggle-switch" data-toggle="follow"></div>
+                            <div class="toggle-switch" data-toggle="follow" role="switch" tabindex="0" aria-checked="false" aria-labelledby="lbl-follow"></div>
                         </div>
                     </div>
                     </div>
@@ -179,7 +179,7 @@
             <div id="consignesList">
                 <!-- Consignes added dynamically -->
             </div>
-            <div class="comments-section-title">Commentaires de la journée</div>
+            <label class="comments-section-title" for="comments">Commentaires de la journée</label>
             <textarea class="comments-area" placeholder="Commentaires, remarques urgentes..." id="comments"></textarea>
         </section>
 
@@ -190,8 +190,8 @@
                 <h2>Validation</h2>
             </div>
             <div class="validation-row">
-                <div class="toggle-switch" id="validatedToggle"></div>
-                <label>Validé par</label>
+                <div class="toggle-switch" id="validatedToggle" role="switch" tabindex="0" aria-checked="false" aria-label="Dashboard validé"></div>
+                <label for="validatorName">Validé par</label>
                 <input type="text" class="validator-input" placeholder="Nom" id="validatorName">
             </div>
         </section>
@@ -218,7 +218,7 @@
         <div class="modal">
             <div class="modal-header">
                 <h3>Historique des Dashboards</h3>
-                <button class="modal-close" onclick="closeHistory()">×</button>
+                <button type="button" class="modal-close" aria-label="Fermer l'historique" onclick="closeHistory()">×</button>
             </div>
             <div class="modal-body">
                 <!-- Tabs -->
@@ -229,7 +229,7 @@
 
                 <!-- Filters -->
                 <div class="filters-group">
-                    <input type="text" id="historySearch" placeholder="Rechercher..." oninput="filterHistory()" class="filter-input" style="padding: 6px 10px; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; margin-right: 10px;">
+                    <input type="text" id="historySearch" aria-label="Rechercher dans l'historique" placeholder="Rechercher..." oninput="filterHistory()" class="filter-input" style="padding: 6px 10px; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; margin-right: 10px;">
                     <div class="filter-buttons">
                         <button class="filter-btn active" onclick="filterHistory('all')">Tout</button>
                         <button class="filter-btn" onclick="filterHistory('7days')">7 Jours</button>
@@ -300,6 +300,17 @@
             });
         });
 
+        // Accessibilité des interrupteurs : Espace/Entrée = même action que le clic,
+        // aria-checked suit la classe .active (clic, chargement, réinitialisation).
+        document.querySelectorAll('.toggle-switch').forEach(toggle => {
+            const syncAria = () => toggle.setAttribute('aria-checked', toggle.classList.contains('active') ? 'true' : 'false');
+            syncAria();
+            new MutationObserver(syncAria).observe(toggle, { attributes: true, attributeFilter: ['class'] });
+            toggle.addEventListener('keydown', e => {
+                if (e.key === ' ' || e.key === 'Enter' || e.key === 'Spacebar') { e.preventDefault(); toggle.click(); }
+            });
+        });
+
         // Check if Ready for Repair toggle is active and show/hide time row
         // DISABLED - form is now always visible
         /*
@@ -353,10 +364,10 @@
             item.className = 'consigne-item';
             item.id = `consigne-${consigneCounter}`;
             item.innerHTML = `
-                <button type="button" class="remove-consigne-btn" onclick="removeConsigne(${consigneCounter})">×</button>
+                <button type="button" class="remove-consigne-btn" aria-label="Supprimer cette consigne" onclick="removeConsigne(${consigneCounter})">×</button>
                 <div class="consigne-header">
                     <div class="consigne-type-wrapper">
-                    <select class="consigne-type-select">
+                    <select class="consigne-type-select" aria-label="Type de consigne">
                         <option value="RIP">RIP</option>
                         <option value="RFR">RFR</option>
                         <option value="RFP">RFP</option>
@@ -367,9 +378,9 @@
                         <option value="Follow Prio">Follow Prio</option>
                     </select>
                     </div>
-                    <input type="text" class="consigne-id-input" placeholder="ID/Référence" maxlength="10">
+                    <input type="text" class="consigne-id-input" aria-label="ID ou référence de la consigne" placeholder="ID/Référence" maxlength="10">
                 </div>
-                <textarea class="consigne-text" placeholder="Consignes détaillées..."></textarea>
+                <textarea class="consigne-text" aria-label="Détail de la consigne" placeholder="Consignes détaillées..."></textarea>
             `;
 
             list.appendChild(item);
@@ -1223,7 +1234,7 @@
                         <td class="value-cell">${consignesCount}</td>
                         <td class="${validated ? 'status-yes' : 'status-no'}">${validated ? '✓' : '✗'}</td>
                         <td>${validator}</td>
-                        <td><button class="delete-row" onclick="deleteHistoryEntry('${entry.key}')" title="Supprimer">×</button></td>
+                        <td><button class="delete-row" onclick="deleteHistoryEntry('${entry.key}')" title="Supprimer" aria-label="Supprimer cette entrée">×</button></td>
                     </tr>
                 `;
             });
@@ -1237,7 +1248,7 @@
         // Initialize
         loadSavedData();
     </script>
-    <script src="../assets/js/shared-app.js?v=202609181236"></script>
+    <script src="../assets/js/shared-app.js?v=202612181300"></script>
 </body>
 
 </html>
