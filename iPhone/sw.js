@@ -9,6 +9,26 @@ const CACHE = 'mayday-screw-offline';
 const DELAI = 4000;
 const STATIQUE = /\.(css|js|png|svg|webp|jpe?g|gif|woff2?|ttf|json)$/i;
 
+
+// Préchargement par modèle : la page guide demande au SW de mettre au chaud
+// les fichiers de CETTE page dans le cache hors ligne (mêmes clés que le fetch).
+self.addEventListener('message', (e) => {
+  const d = e.data;
+  if (!d || d.type !== 'precache' || !Array.isArray(d.urls)) return;
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    let ok = 0;
+    for (const u of d.urls) {
+      if (new URL(u).origin !== self.location.origin) continue;
+      try {
+        const r = await fetch(u, { cache: 'no-store' });
+        if (r.ok) { await cache.put(cle(u), r); ok += 1; }
+      } catch (_) {}
+    }
+    if (e.ports && e.ports[0]) e.ports[0].postMessage({ precache: ok });
+  })());
+});
+
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 

@@ -1987,3 +1987,27 @@ document.addEventListener('keydown', (e) => {
         else if (!e.shiftKey && document.activeElement === dernier) { e.preventDefault(); premier.focus(); }
     }
 });
+
+/* Préchargement par modèle (dette du conseil 18/12) : une fois le guide chargé,
+   on demande au service worker de mettre au chaud, dans le cache hors ligne,
+   les fichiers de CETTE page (feuilles, scripts, icônes, données). Une fois
+   par onglet, silencieux si le SW n'est pas encore actif. */
+(() => {
+    if (!('caches' in window) || !navigator.serviceWorker || !navigator.serviceWorker.controller) return;
+    const cle = 'precache:' + location.pathname;
+    if (sessionStorage.getItem(cle)) return;
+    const urls = new Set([location.href]);
+    const ajoute = (v) => {
+        if (!v) return;
+        try {
+            const u = new URL(v, location.href);
+            if (u.origin === location.origin) urls.add(u.href);
+        } catch (_) {}
+    };
+    document.querySelectorAll('link[href], script[src], img[src]').forEach((el) => {
+        ajoute(el.getAttribute('href') || el.getAttribute('src'));
+    });
+    ajoute('data/guide_data.json');
+    sessionStorage.setItem(cle, '1');
+    navigator.serviceWorker.controller.postMessage({ type: 'precache', urls: Array.from(urls) });
+})();

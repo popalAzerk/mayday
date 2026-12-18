@@ -75,6 +75,28 @@
             width: 100%;
         }
 
+
+        /* Recherche dans le hub (dette du conseil 18/12) */
+        .series-card[hidden] { display: none !important; }
+        #rechercheModeles {
+            display: block;
+            margin: 0 40px 14px 160px;
+            padding: 11px 16px;
+            width: min(420px, 60vw);
+            border: 1px solid var(--apple-sep, rgba(0,0,0,.12));
+            border-radius: 12px;
+            background: var(--apple-bg2, rgba(255,255,255,.85));
+            font: 400 15px -apple-system, "SF Pro Text", Helvetica, sans-serif;
+            color: var(--apple-text, #1d1d1f);
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        #rechercheModeles:focus-visible { outline: 3px solid rgba(0,122,255,.55); outline-offset: 1px; }
+        .recherche-vide {
+            margin: 4px 40px 10px 160px;
+            font: 500 14px -apple-system, "SF Pro Text", Helvetica, sans-serif;
+            color: #6c6c70;
+        }
         /* Bureau : grille de deux rangées qui défile à l'horizontale (vue conservée).
            La barre de défilement reste visible : les séries hors champ se devinent. */
         .series-grid {
@@ -917,6 +939,11 @@
         </form>
         
         <div class="series-container-wrapper">
+            
+                <input id="rechercheModeles" type="search" placeholder="Rechercher un modèle…"
+                       aria-label="Rechercher un modèle" autocomplete="off" enterkeyhint="search">
+                <p class="recherche-vide" id="rechercheVide" hidden>Aucun modèle ne correspond. Essayez un autre nom.</p>
+
             <div class="series-grid">
                 <div class="series-card" data-serie="iphone-duo">
                     <div class="card-image-box">
@@ -1148,8 +1175,31 @@
     </div>
 
     <!-- The shared JS script injecting global nav and handling theme toggle -->
-    <script src="../assets/js/shared-app.js?v=202612181300"></script>
+    <script src="../assets/js/shared-app.js?v=202612181400"></script>
     <script src="js/index_logic.js?v=202612181300"></script>
     <script src="js/offline.js?v=202611231215"></script>
+
+<script>
+/* Recherche dans le hub : filtre les cartes séries au fil de la saisie
+   (insensible à la casse et aux accents). Sans champ, ne fait rien. */
+(() => {
+    const champ = document.getElementById('rechercheModeles');
+    if (!champ) return;
+    const vide = document.getElementById('rechercheVide');
+    const cartes = Array.from(document.querySelectorAll('.series-card'));
+    const norme = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    champ.addEventListener('input', () => {
+        const q = norme(champ.value.trim());
+        let visibles = 0;
+        for (const c of cartes) {
+            const ok = !q || norme(c.textContent).includes(q);
+            c.hidden = ok ? undefined : true;
+            if (ok) visibles += 1;
+        }
+        if (vide) vide.hidden = visibles > 0;
+    });
+})();
+</script>
+
 </body>
 </html>
